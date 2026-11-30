@@ -2,6 +2,7 @@
 title: "Subagents: Why Isolation Is the Point"
 description: "A subagent is a fresh context with a narrow brief, and that — not parallelism — is the reason to use one. What it can and cannot see, when fanning out saves a long session, and when it just pays to read the same files four times."
 pubDate: 2026-10-24
+updatedDate: 2026-11-30
 tags: ["ai-foundations", "harness-engineering", "subagents", "claude-code"]
 cover: agent
 coverVariant: 3
@@ -498,14 +499,22 @@ have asked for it in writing, because a report that does not mention it is
 indistinguishable from a child that never found it.
 
 **Where Copilot differs.** Less than you would think, and it is converging fast.
-VS Code's subagents documentation describes the same shape — a subagent "works
-in its own context and returns a focused result to the main agent" — and is
-equally blunt about the isolation: for its Local harness, "A Local subagent
-doesn't inherit the main conversation history." The real difference is
-follow-ups. That page states that "Each Local invocation is stateless: the main
-agent can't send follow-up messages to the same subagent", where Claude Code
-lets you resume one that has already finished. If you are used to clarifying a
-report by asking the child, that habit does not port.
+VS Code's subagents documentation describes the same shape — a subagent
+"receives the task and context supplied through delegation, with details
+determined by its harness" — and for its Local harness it is blunt about the
+isolation: "Local subagents receive the delegated task and applicable
+instructions, not the main conversation history." The real difference is
+follow-ups. The same page says "Each invocation is stateless: follow-up work
+requires a new invocation with the relevant context", where Claude Code lets you
+resume one that has already finished. If you are used to clarifying a report by
+asking the child, that habit does not port.
+
+One caveat, as of November 2026. Those statements are about the Local harness,
+which VS Code has deprecated and removes in February 2027; new sessions have run
+on the Copilot harness since version 1.143. For that harness the page only says
+it delegates through its own `task` tool, and nothing yet about history or
+follow-ups. Until it does, assume the stateless behaviour and write the brief so
+it does not need a follow-up — which is the next section.
 
 ## 09 — Going deeper: writing a brief that does not need a follow-up
 

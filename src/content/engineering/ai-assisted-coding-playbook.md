@@ -2,7 +2,7 @@
 title: "Making AI Coding Assistants Reliable: My Playbook"
 description: "The working discipline I've settled on for getting dependable, secure, low-regret results from AI coding assistants — prompting frameworks, model selection, context hygiene, and safety rules, learned the hard way."
 pubDate: 2026-06-04
-updatedDate: 2026-10-12
+updatedDate: 2026-11-30
 tags: ["ai-assisted-coding", "github-copilot", "prompting", "developer-productivity"]
 cover: assist
 ---
@@ -17,17 +17,18 @@ The goal is simple: make AI coding assistance **reliable, secure, and low-regret
 
 **Defaults**
 
-- Default model: **Claude Sonnet 5**
+- Default model: **Claude Sonnet 5.5** (or Copilot's Auto model selection on the Balance tier)
 - Default workflow: **Ask → Plan → Agent → Review → Test**
 - Rule: small diffs, explicit constraints, always add or verify tests
 
-**Model ladder** (as of 2026 — revisit quarterly, this changes fast)
+**Model ladder** (as of November 2026 — revisit quarterly, this changes fast)
 
-- Quick tiny edits → **Claude Haiku 4.5** or your provider's fast tier (e.g. Gemini Flash)
-- Most coding tasks → **Claude Sonnet 5**
-- Multi-file patch + lots of tests → **GPT-6 Sol** (OpenAI's current coding tier)
-- Deep debugging / security review / hardest refactors → **Claude Opus 5.5**
-- Second opinion on architecture or algorithms → **Gemini Flash** (current tier)
+- Quick tiny edits → **Claude Haiku 5.5**, or a fast Gemini (Gemini 3.8 Flash, or the newer Gemini 4 Hydrogen)
+- Most coding tasks → **Claude Sonnet 5.5**
+- Multi-file patch + lots of tests → **Claude Sonnet 5.5**, or **GPT-6.2 Sol** (OpenAI's current coding tier) as a different family
+- Long-running agent work / deep debugging / security review → **Claude Opus 5.5**
+- Problems Opus 5.5 at high effort still can't crack → **Claude Fable 5.2**, if your admin has enabled it
+- Second opinion → a different vendor's frontier model (**GPT-6.2 Astra** or **Gemini 4 Carbon**), or Rubber Duck in VS Code
 
 ## 1. What an AI Assistant Is (and Isn't)
 
@@ -44,7 +45,7 @@ Think of Copilot not as a replacement for a developer, but as a highly skilled, 
 
 ### What it's not
 
-- **An independent architect.** It cannot make high-level design decisions or understand business requirements without explicit context and human steering.
+- **An independent architect.** It now drafts credible architectures and UI designs, but it can't weigh trade-offs that depend on business context you haven't given it. Use it to generate and compare options; the decision stays with you.
 - **A source of truth.** It doesn't "know" your system state — it predicts from whatever context it's given: your active file, what it searches up, what you attach. Stale context produces outdated advice.
 - **A replacement for quality gates.** It doesn't replace code review, integration tests, or threat modeling. AI-generated code needs *more* rigorous review, not less.
 - **A security expert.** It's a pattern mimic. It will happily suggest insecure patterns — hardcoded credentials, permissive IAM wildcards — because those patterns are everywhere in public training data.
@@ -55,6 +56,8 @@ Think of Copilot not as a replacement for a developer, but as a highly skilled, 
 ## 2. Modes & Sessions: Choosing How It Thinks and Where It Works
 
 Modern Copilot is no longer a chat box — it's a tiered workflow system. Picking the right **mode** (how it thinks) and **session** (where it works) is the difference between a clean PR and a messy refactor.
+
+**Which harness runs it.** Since VS Code 1.143 (October 2026), new agent sessions run on the **Copilot harness** — the same runtime Copilot CLI and the Copilot app use, so your customizations carry across all three. Claude and Codex harnesses sit alongside it in the same sessions list, and picking a Claude *model* in a Copilot session doesn't switch you to the Claude *harness*. If anything you rely on still runs on the older Local harness, move it now: VS Code 1.146 deprecated it, and it's removed in February 2027. What a harness actually is gets its own post: [the words for the layer around the model](/engineering/harness-engineering-vocabulary/).
 
 ### Modes — the "brain" selection
 
@@ -68,15 +71,16 @@ Guardrails I include in *every* agent prompt:
 
 - "No new dependencies."
 - "Limit scope to [specific folder]."
-- "Stop and ask for confirmation after each step."
+- "Stop when the plan is ready, and again before opening a PR." (I only ask for a stop after every step on IAM or production data paths; elsewhere it just slows a capable agent down.)
 - "Run `uv run pytest` after changes."
 
 ### Sessions — the "workspace" selection
 
 - **New chat** — start fresh for each ticket, or whenever the context feels polluted with old logs. Stale context measurably degrades reasoning.
-- **Local (interactive)** — short tasks where you watch every edit in real time. Best for small fixes and tests in the file you're already in.
-- **Background (worktree)** — delegated tasks of five-plus minutes ("write 20 integration tests"). Start a Copilot session in the Agents window with **New Worktree** selected: the agent works in an isolated Git worktree while you keep coding; you review the diff and apply or merge it when done.
+- **Current folder (interactive)** — short tasks where you watch every edit in real time. Best for small fixes and tests in the file you're already in.
+- **Background (worktree)** — delegated tasks of half an hour to a few hours ("write 20 integration tests"). Start a Copilot session in the Agents window with **New Worktree** selected: the agent works in an isolated Git worktree while you keep coding; you review the diff and apply or merge it when done.
 - **Cloud (remote / PR agent)** — large refactors and repo-wide tasks. Runs on remote infrastructure, opens a draft pull request, and assigns you as reviewer.
+- **Autopilot** — fully autonomous runs. Only for well-scoped tasks with strong tests, and only inside the isolation rules in section 13.
 
 The workflow I use for 90% of non-trivial tasks:
 
@@ -120,13 +124,15 @@ Think of the context window as working memory: if *you'd* be overwhelmed by 30 o
 
 The current generation of models is optimized for agentic workflows and long-horizon coding, not just chat. Use a ladder to balance cost, speed, and accuracy — and expect this table to age; revisit whatever your tool offers every quarter.
 
-| Situation | My pick (2026) | Why |
+| Situation | My pick (November 2026) | Why |
 | --- | --- | --- |
-| Default daily driver | **Claude Sonnet 5** | Near-frontier quality on coding and agentic work at mid-tier cost. Handles most planning and implementation. |
-| Quick tasks / tiny edits | **Claude Haiku 4.5** / fast tier | Surgical for scoped edits, boilerplate tests, renames, and docs — at a fraction of the cost. |
-| Multi-file patch + heavy tests | **GPT-6 Sol** (OpenAI's current coding tier) | OpenAI's model for complex coding and agentic workflows — a strong alternative family for structured, multi-file changes. |
-| Deep debugging / security review / huge refactors | **Claude Opus 5.5** | The heavy artillery: long-horizon autonomy, strong first-try rate on complex tasks, 1M-token context (opt-in in the model picker) for sprawling codebases. |
-| Second opinion / logic check | **Gemini Flash** (current tier) | A genuinely different model family — useful cross-check on architectural trade-offs and math-heavy algorithms. |
+| Default daily driver | **Claude Sonnet 5.5** | Near-frontier quality on coding and agentic work at mid-tier cost. Handles most planning and implementation. |
+| Quick tasks / tiny edits | **Claude Haiku 5.5** / a fast Gemini | Surgical for scoped edits, boilerplate tests, renames, and docs — at a fraction of the cost. Haiku 5.5 has been in Copilot since October 2026. |
+| Multi-file patch + heavy tests | **Claude Sonnet 5.5**, or **GPT-6.2 Sol** | Sonnet handles most of these; GPT-6.2 Sol, OpenAI's current coding tier, is a strong alternative family for structured, multi-file changes. |
+| Long-running agent work / deep debugging / security review | **Claude Opus 5.5** | The heavy artillery: long-horizon autonomy, strong first-try rate on complex tasks, 1M-token context (opt-in in the model picker) for sprawling codebases. |
+| Hardest problems, after Opus 5.5 at high effort has failed | **Claude Fable 5.2** | In Copilot since 9 November 2026 on Pro+, Max, Business and Enterprise, but the admin policy is off by default. Anthropic retains prompts and outputs to run its safety checks, so unless your organization has a zero-data-retention arrangement, keep customer data out of that session. Anthropic itself recommends starting on Opus. |
+| Second opinion / logic check | **A different vendor's frontier model** (GPT-6.2 Astra, Gemini 4 Carbon) | Different training, different blind spots — a useful cross-check on architectural trade-offs and math-heavy algorithms. |
+| Unsure | **Auto** (Balance tier) or **Copilot Fusion** | Auto picks per request and shows which model answered. Fusion can also split a task across models, one drafting while another reviews, and bills each model at its own rate. |
 
 ### The escalation strategy
 
@@ -135,13 +141,18 @@ Don't sit on one model all day — switch based on the risk profile of the task:
 ```mermaid
 flowchart TD
   A["Task arrives"] --> B{"Risk and complexity?"}
-  B -->|"mechanical: renames,<br/>boilerplate, docs"| C["Downgrade<br/>Haiku 4.5 / fast tier"]
-  B -->|"normal feature work,<br/>planning, tests"| D["Default<br/>Claude Sonnet 5"]
+  B -->|"mechanical: renames,<br/>boilerplate, docs"| C["Downgrade<br/>Haiku 5.5 / fast tier"]
+  B -->|"normal feature work,<br/>planning, tests"| D["Default<br/>Claude Sonnet 5.5"]
   B -->|"high ambiguity: security audit,<br/>15+ interdependent files,<br/>race conditions"| E["Upgrade<br/>Claude Opus 5.5"]
-  D -->|"stuck or hallucinating<br/>an internal API"| F["Cross-check<br/>GPT-6 Sol or Gemini Flash"]
+  D -->|"stuck or hallucinating<br/>an internal API"| F["Cross-check<br/>a different model family"]
+  E -->|"still failing<br/>at high effort"| G["Escalate<br/>Claude Fable 5.2, if enabled"]
 ```
 
-**Tip:** if your default model keeps hallucinating a specific internal library, try a different family — specialized code models are often more rigid (in a good way) about sticking to the signatures you provide.
+**Try a higher effort level before a bigger model.** Opus 5.5 at higher effort (set it from the model picker) often solves what looked like a reason to move up, and if a model keeps inventing an internal API, the fix is usually more context (section 5), not a bigger model. When that still fails, try a different family — specialized code models are often more rigid (in a good way) about sticking to the signatures you provide.
+
+**Check what you've pinned.** Copilot retired Claude Opus 4.7 on 2 October 2026, and Claude Opus 4.8, Claude Opus 5 and GPT-5.6 Terra on 16 November. Any prompt file, custom agent or script that names one of them needs a new model.
+
+**Settle model arguments with data.** VS Code's Compare Models (preview) runs the same task on several models or harnesses side by side, and an optional judge model recommends one. Run one real ticket on Sonnet 5.5 and Opus 5.5 before you change a team default.
 
 ## 5. The Contract Model: Why Assistants Become Reliable
 
@@ -176,6 +187,8 @@ When handing a ticket to an agent, include four pillars:
 2. **Behavior** — clear inputs and outputs ("the CLI takes `--json` and returns a flat object").
 3. **Constraints** — explicit don'ts ("don't call boto3 directly; use the existing storage wrapper").
 4. **Acceptance** — how to verify ("`uv run pytest tests/unit` passes").
+
+**Write or approve the acceptance tests before the agent implements.** Tests an agent writes after its own code tend to confirm what the code does, not what the ticket asked for. Where those tests sit in the loop is covered in [spec-driven development](/engineering/spec-driven-development-tdd-bdd-ai-agents/#the-loop-and-where-the-human-checkpoints-are).
 
 **The truth-check prompt**, for when you suspect a hallucinated API:
 
@@ -216,19 +229,21 @@ For complex tasks, add a chain-of-thought trigger at the bottom:
 
 > "Before writing any code, explain your reasoning and list the files you intend to modify. Wait for my GO to proceed."
 
+**Current models take you literally.** Say who owns the code: "you own `src/commands`; fix problems you find there", or "report nearby problems, don't fix them". Without that, agents tend to build on top of the existing structure and only mention what's broken. And drop style rules you don't need: hard limits like "bullets only" or "max 5 lines" make the output choppier, not better. A goal plus an acceptance test beats a long list of don'ts.
+
 ## 7. Prompt Profiles: Choosing Reasoning Intensity
 
 Match the instruction set to the task, like choosing a gear.
 
 ### Generate (fast)
 
-For atomic edits and one-liners. Ideal model: Haiku 4.5 / fast tier.
+For atomic edits and one-liners. Ideal model: Haiku 5.5 / fast tier.
 
 > "Minimal diff. Change ONLY the logic inside this function. Do not refactor, do not add comments, do not rename variables. If the fix is more than 5 lines, stop and ask."
 
 ### Safe (default)
 
-For daily feature work. Ideal model: Sonnet 5. The rhythm: **plan → you approve → implement one step → verify with tests**. Plan twice, code once.
+For daily feature work. Ideal model: Sonnet 5.5. The rhythm: **plan → you approve → implement one step → verify with tests**. Plan twice, code once.
 
 ### Forensics (legacy & infrastructure)
 
@@ -246,7 +261,7 @@ For high-stakes areas — legacy modules, complex CDK stacks, IAM logic. Ideal m
 
 ### The plan-act handoff
 
-> "Propose a 4-step implementation plan for [feature] following the patterns in #file. Constraints: no new dependencies, minimal diff, pytest verification. Provide the plan first — do not write code. Once I approve, implement step 1 only."
+> "Propose a 4-step implementation plan for [feature] following the patterns in #file. Constraints: no new dependencies, minimal diff, pytest verification. Provide the plan first — do not write code. Once I approve, implement the whole plan, run the tests after each step, and stop if a failure survives two fixes."
 
 ### Pytest matrix & parameterization
 
@@ -290,18 +305,32 @@ Avoid inline for multi-file logic or anything security-sensitive.
 
 | Session | Best for | How it works |
 | --- | --- | --- |
-| Local | Interactive tasks, real-time Keep/Undo review | Edits your working tree directly |
-| Background (worktree) | Long tasks (bulk test-writing, folder-wide refactors) | Copilot session in the Agents window with New Worktree; review and apply when done |
+| Current folder | Interactive tasks, real-time Keep/Undo review | Edits your working tree directly |
+| Background (worktree) | Long tasks of half an hour to a few hours (bulk test-writing, folder-wide refactors) | Copilot session in the Agents window with New Worktree; review and apply when done |
 | Cloud | Repo-wide migrations, "document everything" | Remote infrastructure; opens a draft PR |
 
 **Watch the context window control.** As it fills, VS Code auto-compacts and your early instructions can get summarized away — run `/compact` on your own terms or start fresh.
 
+### What changed in October and November 2026
+
+VS Code ships weekly, so treat this as a dated snapshot (status as of 30 November 2026) and check your organization's policy before relying on anything marked preview or experimental.
+
+| Feature | Status | What it means for you |
+| --- | --- | --- |
+| Copilot harness | Default for new sessions since 1.143 | One runtime for VS Code, Copilot CLI and the Copilot app. The Local harness is deprecated and goes in February 2027. |
+| Copilot Fusion | Generally available | Copilot picks the models and effort per task, and can have one model draft while another reviews. Each model it calls is billed at its own rate. High effort needs Pro+ or above; Max effort needs Max, Business or Enterprise. |
+| Compare Models | Preview | The same task on several models or harnesses, with an optional judge. Its Synthesize step starts a new session from the verdict; it doesn't merge code for you. |
+| Assisted permissions | Generally available | An AI risk check lets clearly safe tool calls through and asks about the rest. Needs folder isolation, and your organization can restrict it. See section 13. |
+| Connectors | Preview | Slack, Notion and Microsoft Learn context without installing an MCP server. |
+| Customization Marketplace | Preview | Browse skills, MCP servers and plugins in one place. Admins can require or block named plugins. |
+| Computer use | Experimental | Agents operate desktop apps after you approve each one (`/computer on`). Keep it off on any machine with cloud credentials. |
+
 ## 10. The Agent Workflow, Step by Step
 
-### Step 1: Local agent (interactive scaffolding)
+### Step 1: Interactive agent (scaffolding in your folder)
 
 1. Ensure a clean Git state so you can diff everything.
-2. Open the Chat view → **New Chat**, pick **Local** as the Session Target and **Agent** in the agent picker, with your default model.
+2. Open the Chat view → **New Chat**, keep **Copilot** as the Session Target (the default harness) and pick **Agent** in the agent picker, with your default model.
 3. Prompt with the A.T.C.D. structure.
 4. Review with the Keep/Undo UI, cherry-picking suggestions.
 
@@ -396,6 +425,7 @@ Treat every prompt as a record that may be stored and logged.
 - **No secrets.** Never paste API keys, tokens, or credentials. Use placeholders like `<MY_API_KEY>`.
 - **Redact PII.** No customer names, emails, or production data — use synthetic data (`test_user_123`) for debugging.
 - **Prompt hygiene.** Don't describe proprietary algorithms in detail; use abstract descriptions. If you're doing this at work, know your employer's AI usage policy before pasting anything.
+- **Keep secrets files out of reach.** Use Copilot's content exclusion, and `permissions.deny` rules for `.env` and other secrets files in Claude Code's settings.
 
 ### Infrastructure & IAM
 
@@ -404,6 +434,19 @@ AI agents lack common sense about permissions. They suggest wildcards (`*`) beca
 - **Least privilege:** S3 access means a policy for *one bucket*, not `s3:*`.
 - **The "why" rule:** any AI-suggested wildcard needs a manual comment justifying it.
 - **Audit trail:** tag AI-generated infrastructure code — `# Generated with AI — reviewed by <name>`.
+
+### Agent permissions and autonomy
+
+Agents that run commands and open PRs widen the attack surface well beyond what you type into a prompt. Which of these controls only ask and which actually stop something is the subject of [who is allowed to do what](/engineering/who-is-allowed-to-do-what/); these are the rules I hold to.
+
+- **Approvals stay on** for shell commands that write, deploy, or touch a cloud account. Allow-list only read-only and test commands (`uv run pytest`, `ruff`, `git status`).
+- **No production write access.** Never give an agent session credentials that can change production.
+- **Full autonomy only in a box.** Autopilot, approve-everything and skip-permissions modes run only in a sandbox, worktree or dev container with no production credentials.
+- **Classifier approvals are not a boundary.** Copilot's assisted permissions and Claude Code's auto mode let a classifier approve low-risk actions. Claude Code now starts interactive sessions in auto mode, so check which mode you're in. Use them in an isolated folder, worktree or container; they don't relax the rule above.
+- **Fence the agent's own edits.** In Claude Code, turn on `permissions.blockWritesOutsideWorkingDirectories` in the project settings. It stops the agent's file-editing tools from writing outside the repo, but not shell commands, MCP tools or hooks — a seatbelt, not a sandbox.
+- **Computer use stays off** on any machine with cloud credentials or a signed-in browser.
+- **Extensions are dependencies.** MCP servers, plugins, skills and connectors run with your access. Install only ones you've vetted — here's [what to check before installing](/engineering/what-can-go-wrong-with-an-mcp-server/#10--what-to-actually-check-before-installing).
+- **Untrusted text can carry instructions.** Issues, web pages, docs and logs the agent reads can contain prompt injection. Don't let it act on instructions it found there without review — [where the instructions can come from](/engineering/who-is-allowed-to-do-what/#05--where-the-instructions-can-come-from) shows how it happens.
 
 ### Human-in-the-loop verification
 
@@ -421,10 +464,11 @@ Because AI is probabilistic, "done" needs a verification loop. My PR checklist:
 - [ ] **Contract alignment** — verified against `pyproject.toml` (deps) and `conftest.py` (test patterns).
 - [ ] **No phantom dependencies** — every new import exists in the lockfile.
 - [ ] **Tests added/updated** — happy path plus at least two edge cases.
-- [ ] **Local verification passed** — `uv run pytest` / `npm test` ran and passed.
+- [ ] **Local verification passed** — `uv run pytest` / `npm test` ran and passed on your machine, not only in the agent's report.
 - [ ] **Lint & type checks pass.**
 - [ ] **Facts-only docs** — updated from the final code, not from intentions.
 - [ ] **Security gut-check** — no secrets, no unjustified wildcards, no PII in logs.
+- [ ] **Second-pass review** — a self-critique, a review by a different model or tool, or an automated code review on the PR.
 - [ ] **The explain-back test** — can *you* explain why the AI chose this logic? No black-box code allowed.
 
 Automate the tail end by ending agent prompts with:
@@ -440,12 +484,15 @@ Automate the tail end by ending agent prompts with:
 3. **Secure-by-design IAM** — you need to spot an over-privileged suggestion at a glance.
 4. **Legacy refactoring patterns** — seams, the strangler-fig pattern, working effectively with untested code. Large AI refactors need stepwise human strategy.
 
-**References worth your time:** the [VS Code AI documentation](https://code.visualstudio.com/docs/agents/overview) and [agents guide](https://code.visualstudio.com/docs/agents/run/agent-harnesses), plus [Anthropic's prompt-engineering docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) — most of it transfers directly to any coding assistant.
+**References worth your time:** the [VS Code AI documentation](https://code.visualstudio.com/docs/agents/overview) and [agents guide](https://code.visualstudio.com/docs/agents/run/agent-harnesses), the [Universe release notes](https://github.blog/changelog/2026-10-28-github-copilot-in-vs-code-universe-releases) for the October changes, GitHub's [supported models page](https://docs.github.com/en/copilot/reference/ai-models/supported-models) with its retirement history, plus [Anthropic's prompt-engineering docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) — most of it transfers directly to any coding assistant.
 
 ## 16. Expert-Level Pitfalls
 
 - **Avoid vibe coding.** Never accept code because it looks clean and the AI sounds confident. Run the tests. Confidence is a UI feature, not a correctness signal.
 - **Combat context rot.** Models get less sharp as the window fills. `/compact` often; new chat per ticket.
+- **Don't trust the agent's own report.** "All tests pass" is a claim. Check the command it ran and the output.
+- **Watch parallel-agent sprawl.** Five sessions produce five diffs you have to review. Run only as many as you can review today.
+- **Resist autonomy creep.** Autopilot or skip-permissions "just this once", on a machine with production credentials, is how the bad day starts.
 - **Use cross-repo awareness deliberately.** With both services in the workspace, `#codebase` can trace how service A's schema change breaks service B — ask for the blast radius before you change shared contracts.
 
 ## Appendix: Quick Prompt Snippets

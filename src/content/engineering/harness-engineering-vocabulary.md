@@ -2,7 +2,7 @@
 title: "Harness Engineering: The Words for the Layer Around the Model"
 description: "Skills, subagents, hooks, MCP, slash commands, plugins, scopes — what each part of an AI coding harness is actually for, organised by who pulls the trigger, and mapped across Claude Code and GitHub Copilot."
 pubDate: 2026-10-06
-updatedDate: 2026-10-12
+updatedDate: 2026-11-30
 tags: ["harness-engineering", "claude-code", "github-copilot", "ai-assisted-coding"]
 cover: mirror
 coverVariant: 2
@@ -319,20 +319,25 @@ same way: a directory containing a `SKILL.md` whose description tells the model
 when to use it.
 
 Instructions files are the more interesting case, because the answer depends on
-which agent you are running inside VS Code rather than on the editor. Copilot's
-own agent host uses `.github/copilot-instructions.md` or `AGENTS.md`; the Claude
-agent host uses `CLAUDE.md`; the local agent
-[reads any of the three](https://code.visualstudio.com/docs/agent-customization/custom-instructions).
+which harness is running the session inside VS Code rather than on the editor.
+The Copilot harness — the default for new sessions since VS Code 1.143 — uses
+`.github/copilot-instructions.md` or `AGENTS.md`, and the Claude harness uses
+`CLAUDE.md`. The older Local harness used to read all three; the
+[current documentation](https://code.visualstudio.com/docs/agent-customization/custom-instructions)
+lists only the Copilot pair for it, and it is removed in February 2027. Picking a
+Claude *model* in a Copilot session does not change any of this; only the Claude
+*harness* is documented as reading `CLAUDE.md`.
 So "VS Code reads `CLAUDE.md`" is true, and "Copilot reads `CLAUDE.md`" is not —
 a distinction worth keeping, because it tells you the convergence is happening at
 the editor layer first.
 
 All of that is documented behaviour in Copilot's own docs, checked on 6 October
-2026, not a pattern I am inferring. Here is the mapping:
+2026 (the instructions-file row again on 30 November), not a pattern I am
+inferring. Here is the mapping:
 
 | Concept | Claude Code | GitHub Copilot |
 | --- | --- | --- |
-| Always-loaded project instructions | `CLAUDE.md` | `.github/copilot-instructions.md` or `AGENTS.md` (VS Code's local agent reads `CLAUDE.md` too) |
+| Always-loaded project instructions | `CLAUDE.md` | `.github/copilot-instructions.md` or `AGENTS.md` (VS Code's Claude harness reads `CLAUDE.md`) |
 | Scoped instructions | `.claude/rules/*.md`, scoped by a `paths` glob | `*.instructions.md`, attached by an `applyTo` glob |
 | Skills | `SKILL.md` under `.claude/skills/` | `SKILL.md` under `.github/skills/`, `.claude/skills/` or `.agents/skills/` |
 | Subagents / custom agents | `.claude/agents/*.md` | `*.agent.md` under `.github/agents` or `.claude/agents` |
@@ -372,6 +377,10 @@ matters more than the table does.
 
 The same shapes are turning up in other tools too, which is the real signal — this
 is an industry converging on a vocabulary, not two products copying each other.
+On 22 October 2026 Anthropic
+[donated the Agent Skills standard](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
+to the Agentic AI Foundation, under the Linux Foundation, so a `SKILL.md` folder
+is no longer one vendor's format.
 
 ## Picking the right part
 

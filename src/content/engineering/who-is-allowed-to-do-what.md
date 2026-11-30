@@ -2,6 +2,7 @@
 title: "Who Is Allowed to Do What"
 description: "The difference between asking an agent not to and actually stopping it. Permission prompts, allowlists, deny rules, sandboxes and hooks — which of them depend on your judgement in the moment, and which hold when text in a file tells the agent to do something else."
 pubDate: 2026-10-24
+updatedDate: 2026-11-30
 tags: ["ai-foundations", "harness-engineering", "security", "claude-code"]
 cover: gate
 coverVariant: 4
@@ -593,7 +594,9 @@ files, run commands or reach the network; `acceptEdits` stops asking about file
 edits; `plan` reads but does not edit; `auto` runs without routine prompts, with
 a classifier reviewing actions first; `dontAsk` auto-denies anything that would
 prompt; and `bypassPermissions` skips the prompts and is documented for isolated
-environments only. The mode is the default; the rules are the exceptions.
+environments only. The mode is the default; the rules are the exceptions. Check
+which one you are in rather than assuming: since version 2.1.283, `auto` is the
+mode interactive terminal and VS Code sessions start in, on every plan.
 
 **Allow, ask and deny rules** live in settings files, and which file decides whom
 they bind: `~/.claude/settings.json` is you everywhere, `.claude/settings.json`
@@ -608,7 +611,11 @@ read or write outside the folder it started in — and then, immediately: "The
 boundary is a permission prompt, so a Bash command you approve can still write
 anywhere your user account can." The documented way to make it enforced is
 sandboxing; for the read side in every mode, it is
-`blockReadsOutsideWorkingDirectories`.
+`blockReadsOutsideWorkingDirectories`. The write side now has a twin,
+`blockWritesOutsideWorkingDirectories`, and its documentation is just as plain
+about the limit: it covers the agent's own file-editing tools, and "doesn't limit
+shell commands, MCP tools, or the programs hooks run." Turn it on, and keep
+sandboxing for the Bash half.
 
 **Sandboxing** is `/sandbox`, or `sandbox.enabled` in a settings file, and it is
 off by default. Filesystem and network isolation are separate and both matter:

@@ -2,7 +2,7 @@
 title: "CCAR-F: Claude Certified Architect Foundations — 2026 Blueprint"
 description: "An exam-day reference for the CCAR-F certification covering all five domains, the six exam scenarios, anti-patterns, trade-offs, and scenario triggers."
 pubDate: 2026-07-04
-updatedDate: 2026-09-27
+updatedDate: 2026-11-30
 tags: ["claude", "certification", "study-guide", "ai-architecture"]
 cover: agent
 ---
@@ -180,8 +180,8 @@ Tests your ability to design tool interfaces, write schemas Claude can reliably 
 | Value | Behavior | Use when |
 |---|---|---|
 | `auto` | Claude decides whether/which tool to call | Default; most scenarios |
-| `any` | Claude must call a tool (any one); returns a 400 on Fable 5.1 and Opus 5.5 | Force tool use; extraction pipelines |
-| `tool` (specific) | Claude must call this exact tool; returns a 400 on Fable 5.1 and Opus 5.5 | Deterministic extraction; structured output |
+| `any` | Claude must call a tool (any one); returns a 400 on Fable 5.2 and 5.1, Opus 5.5 and Sonnet 5.5 | Force tool use; extraction pipelines |
+| `tool` (specific) | Claude must call this exact tool; returns a 400 on Fable 5.2 and 5.1, Opus 5.5 and Sonnet 5.5 | Deterministic extraction; structured output |
 | `none` | Claude cannot use any tools | Force text-only response |
 
 ### Structured error responses
@@ -251,11 +251,11 @@ A community mnemonic — not official Anthropic terminology — for a structured
 - **Few-shot prompting:** 2–3 input/output examples to anchor behavior. Place them after the instructions, before the actual task.
 - **XML tags** for context structure: `<document>`, `<instructions>`, `<example>` — Claude respects these boundaries for parsing and retrieval.
 - **Chain-of-thought / extended thinking:** for complex reasoning, let Claude think step-by-step before producing the final answer.
-- **Prefilled assistant responses:** start the assistant turn with a partial response to steer format/structure. *Note: every current Claude model except Haiku 4.5 (Fable 5.1, Opus 5.5 and 5, Sonnet 5, and the whole 4.6-and-later generation) returns a 400 on a prefilled final assistant turn — prefer schema-constrained structured outputs there.*
+- **Prefilled assistant responses:** start the assistant turn with a partial response to steer format/structure. *Note: every current Claude model except Haiku 4.5 (Fable 5.2 and 5.1, Opus 5.5 and 5, Sonnet 5.5 and 5, Haiku 5.5, and the whole 4.6-and-later generation) returns a 400 on a prefilled final assistant turn — prefer schema-constrained structured outputs there.*
 
 ### Structured output via tool_use
 
-The exam's preferred pattern for extracting structured data: define a tool whose `input_schema` matches your desired JSON structure, then set `tool_choice` to force Claude to call it. This gives you schema-conforming output (guaranteed when the tool sets `strict: true`). *On Claude Fable 5.1 and Opus 5.5 forcing returns a 400; there, use structured outputs (`output_config.format`) or a `strict: true` tool under `auto`.*
+The exam's preferred pattern for extracting structured data: define a tool whose `input_schema` matches your desired JSON structure, then set `tool_choice` to force Claude to call it. This gives you schema-conforming output (guaranteed when the tool sets `strict: true`). *On Claude Fable 5.2 and 5.1, Opus 5.5 and Sonnet 5.5 forcing returns a 400; there, use structured outputs (`output_config.format`) or a `strict: true` tool under `auto`.*
 
 > **Trade-off — tool_use extraction vs raw JSON prompting:** **tool_use with JSON Schema** = schema-validated, deterministic structure, nullable fields reduce hallucination → preferred for production. **Prompting for JSON** = simpler to set up, but output can drift from schema, requires post-processing validation → acceptable for prototyping only.
 
@@ -277,7 +277,7 @@ The lightest domain by weight but consistently underestimated. These questions a
 
 ### Context window fundamentals
 
-- **Context window = input tokens + output tokens.** Know the model limits: every current model — Fable 5.1, Opus 5.5 and 5, Sonnet 5, and the previous-generation Opus 4.6–4.8 and Sonnet 4.6 — has a 1M-token context window; only Haiku 4.5 = 200K.
+- **Context window = input tokens + output tokens.** Know the model limits: every current model — Fable 5.2 and 5.1, Opus 5.5 and 5, Sonnet 5.5 and 5, Haiku 5.5, and the previous-generation Opus 4.6–4.8 and Sonnet 4.6 — has a 1M-token context window; only the older Haiku 4.5 = 200K.
 - System prompt + conversation history + tool definitions + tool results all consume input tokens. They add up fast in agentic loops.
 - **Progressive summarization:** as conversation grows, periodically summarize older turns and replace the raw history → keeps context under budget without losing critical information.
 - **Conversation compaction:** similar idea, applied at the system level — compress older context to make room for new.
@@ -285,7 +285,7 @@ The lightest domain by weight but consistently underestimated. These questions a
 ### Prompt caching
 
 - Use `cache_control` breakpoints on large, static content blocks (system prompts, reference docs, tool definitions) that don't change between turns.
-- **Cached reads are 90% cheaper** than uncached on most models — 95% on Opus 5.5 and 97.5% on Fable 5.1 — massive savings in multi-turn agentic loops where the system prompt is repeated every turn.
+- **Cached reads are 90% cheaper** than uncached on most models — 95% on Opus 5.5 and Sonnet 5.5, and 97.5% on Fable 5.2 and 5.1 — massive savings in multi-turn agentic loops where the system prompt is repeated every turn.
 - Cache has a **5-minute TTL by default**, with a **1-hour TTL option** also available — if the next request comes within the TTL window, you get the cached price.
 - Trade-off: writing to the cache costs 25% more than normal input (double for the 1-hour TTL), so caching only pays off if you're making multiple requests against the same prefix.
 

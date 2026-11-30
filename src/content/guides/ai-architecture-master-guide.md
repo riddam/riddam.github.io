@@ -2,7 +2,7 @@
 title: "AI Architecture: A Practitioner's Field Guide (2026)"
 description: "A practitioner's blueprint covering every layer of modern AI systems — foundation model selection, RAG, fine-tuning, agentic patterns, LLMOps, safety, cloud platforms, and the trade-offs behind each decision."
 pubDate: 2026-07-11
-updatedDate: 2026-10-12
+updatedDate: 2026-11-30
 tags: ["ai-architecture", "llm", "rag", "agents"]
 cover: ai
 ---
@@ -42,25 +42,25 @@ AI architecture in 2026 is no longer "pick a model and prompt it." It's a layere
 
 | Provider | Frontier | Workhorse | Fast / cheap | Strengths |
 |---|---|---|---|---|
-| Anthropic | Claude Fable 5.1 (most capable) / Opus 5.5 | Claude Sonnet 5 | Claude Haiku 4.5 | Safety, long context (1M; Haiku 200K), coding, structured output |
-| OpenAI | GPT-6 Astra | GPT-6 Sol | GPT-6 Luna | Ecosystem breadth, multimodal, reasoning |
-| Google | Gemini 3.1 Pro (preview) | Gemini 3.8 Flash | Gemini 3.5 Flash-Lite | Multimodal native, huge context (1M+), Google integration |
-| Meta | Muse Spark (closed; API in private preview) | Llama 4 Maverick | Llama 4 Scout | Llama 4 is open weights: self-hostable, fine-tunable, no API dependency |
-| Mistral | Mistral Large 3 | Mistral Medium 3.5 | Mistral Small 4 | EU-hosted, multilingual, open weights for most current models |
+| Anthropic | Claude Fable 5.2 (most capable) / Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 | Safety, long context (1M across the current lineup), coding, structured output |
+| OpenAI | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6.1 Terra / GPT-6 Luna | Ecosystem breadth, multimodal, reasoning |
+| Google | Gemini 4 Carbon | Gemini 4 Argon | Gemini 4 Hydrogen; Gemini 3.5 Flash-Lite for the lowest cost | Multimodal native, huge context (1M+), Google integration |
+| Meta | Muse Wonder (preview) | Muse Spark (API in public preview; open weights as Muse Spark Open) | Muse Ember | Open weights (Muse Spark Open, Llama 4): self-hostable, fine-tunable, no API dependency |
+| Mistral | Mistral Large 4 | Mistral Medium 3.5 | Mistral Small 4 | EU-hosted, multilingual, open weights for most current models |
 | DeepSeek | DeepSeek-V4-Pro (V4.1-Pro pending) | DeepSeek-V4.1-Flash | — | Open weights, reasoning, cost-efficient, China-based |
 
 ### Model selection decision framework
 
 **Fig 02.1 — How to choose a model**
 
-- Need **maximum reasoning / complex tasks** (low volume, high stakes)? → **Frontier (Fable 5.1 / Opus 5.5 / GPT-6 Astra / Gemini 3.1 Pro)**
-- Need **balanced cost + capability** for most production workloads? → **Workhorse (Sonnet 5 / GPT-6 Sol / Gemini 3.8 Flash)**
-- Need **fast, cheap** for classification / routing / high-volume simple tasks? → **Fast (Haiku 4.5 / GPT-6 Luna / Gemini 3.5 Flash-Lite)**
+- Need **maximum reasoning / complex tasks** (low volume, high stakes)? → **Frontier (Fable 5.2 / Opus 5.5 / GPT-6.2 Astra / Gemini 4 Carbon)**
+- Need **balanced cost + capability** for most production workloads? → **Workhorse (Sonnet 5.5 / GPT-6.2 Sol / Gemini 4 Argon)**
+- Need **fast, cheap** for classification / routing / high-volume simple tasks? → **Fast (Haiku 5.5 / GPT-6 Luna / Gemini 4 Hydrogen)**
 - Need **data sovereignty / no vendor lock-in / custom fine-tuning**? → **Open weights (Llama / Mistral / DeepSeek)**
 
 > **Trade-off — closed API vs open weights:** **Closed API** (Claude, GPT) = highest capability, zero infra, pay-per-token, vendor lock-in. **Open weights** (Llama, Mistral) = self-hostable, fine-tunable, no per-token API cost — but you own GPU infra, ops, and security. Most production systems use a **mix**: closed API for the hard reasoning, open weights for high-volume/sensitive tasks.
 
-> **Key principle — right-size the model:** Don't use a frontier model for everything. In a multi-agent system, the **router** uses a fast/cheap model (Haiku 4.5), the **main agent** uses the workhorse (Sonnet 5), and only the **hardest reasoning steps** escalate to frontier (Opus 5.5 / Fable 5.1). At list prices Sonnet 5 costs a fifth of Fable 5.1 per token and Haiku 4.5 a tenth, so keeping most traffic off the frontier tier cuts cost substantially versus using it everywhere.
+> **Key principle — right-size the model:** Don't use a frontier model for everything. In a multi-agent system, the **router** uses a fast/cheap model (Haiku 5.5), the **main agent** uses the workhorse (Sonnet 5.5), and only the **hardest reasoning steps** escalate to frontier (Opus 5.5 / Fable 5.2). At list input prices Sonnet 5.5 costs a quarter of Fable 5.2 per token and Haiku 5.5 an eightieth (on prompts up to 100K tokens), so keeping most traffic off the frontier tier cuts cost substantially versus using it everywhere.
 
 ## 03 — The Customization Ladder
 
@@ -310,7 +310,7 @@ When a single agent isn't enough, you coordinate multiple specialized agents. He
 
 ```mermaid
 flowchart TD
-    A["User request"] --> B["Router / classifier<br/>(Haiku 4.5 — fast, cheap)"]
+    A["User request"] --> B["Router / classifier<br/>(Haiku 5.5 — fast, cheap)"]
     B --> C["Billing agent"]
     B --> D["Tech support agent"]
     B --> E["Returns agent"]
@@ -350,7 +350,7 @@ flowchart TD
 - **Context isolation:** each agent gets only the context it needs — never share the coordinator's full history (prevents context pollution).
 - **Structured handoffs:** pass JSON between agents, not raw text — preserves attribution and structure.
 - **Minimal footprint:** each agent scoped to a single responsibility and returns a focused result.
-- **Right-size models:** router = Haiku 4.5; workers = Sonnet 5; hardest reasoning = Opus 5.5 / Fable 5.1.
+- **Right-size models:** router = Haiku 5.5; workers = Sonnet 5.5; hardest reasoning = Opus 5.5 / Fable 5.2.
 - **Observability:** log every agent call, tool use, and decision at the coordinator level. You cannot debug what you cannot see.
 
 > **Common mistake:** Building a multi-agent system when a single agent with tools would suffice. Multi-agent adds latency, cost, and debugging complexity. Start with the simplest architecture that works, and only add agents when you hit a clear capability ceiling.
@@ -398,7 +398,7 @@ Develop (prompts, RAG, agents) → Evaluate (test sets, benchmarks)
 
 A centralized proxy between your application and LLM providers. It handles: rate limiting, token budget tracking, multi-provider failover, prompt/response logging, cost attribution, and policy enforcement. Every production system should have one.
 
-> **Cost management levers:** **Prompt caching** (90%+ cheaper cached reads) · **Batch API** (50% cheaper, async) · **Model right-sizing** (Haiku 4.5 for routing) · **Token budgets** (per-user, per-team) · **Progressive summarization** (reduce context growth). Together they take a well-run system far below a naive implementation's bill — measure cost per successful outcome before and after to know by how much.
+> **Cost management levers:** **Prompt caching** (90%+ cheaper cached reads) · **Batch API** (50% cheaper, async) · **Model right-sizing** (Haiku 5.5 for routing) · **Token budgets** (per-user, per-team) · **Progressive summarization** (reduce context growth). Together they take a well-run system far below a naive implementation's bill — measure cost per successful outcome before and after to know by how much.
 
 ## 11 — AI Safety & Guardrails
 
@@ -455,11 +455,11 @@ Modern AI systems aren't text-only. **Multimodal** models process images, audio,
 
 | Modality | Models (2026) | Use cases |
 |---|---|---|
-| Vision (image → text) | Claude Sonnet 5 / Opus 5.5, GPT-6, Gemini 3.1 Pro / 3.8 Flash | Document understanding, UI analysis, image description, OCR replacement |
-| Image generation | gpt-image-2.5, Midjourney, Stable Diffusion 3.5, Nano Banana Pro (Gemini 3 Pro Image) | Creative assets, product mockups, data visualization |
+| Vision (image → text) | Claude Sonnet 5.5 / Opus 5.5, GPT-6.2, Gemini 4 | Document understanding, UI analysis, image description, OCR replacement |
+| Image generation | GPT-Image-2.6, Midjourney, Stable Diffusion 3.5, Nano Banana 2.1 and Nano Banana Pro (Gemini 3 Pro Image) | Creative assets, product mockups, data visualization |
 | Audio / speech | gpt-transcribe or open-weight Whisper (STT), OpenAI realtime models such as gpt-realtime-2.1 (native speech-to-speech), ElevenLabs (TTS) | Transcription, voice agents, real-time conversation |
 | Video | Gemini (native video understanding), Google Veo 3.1, Runway Gen-4.5 | Video understanding, generation, editing |
-| Code | Claude (Opus 5.5 / Sonnet 5), GPT-6 Sol, Codex, Qwen3-Coder | Code generation, review, debugging, migration |
+| Code | Claude (Opus 5.5 / Sonnet 5.5), GPT-6.2 Sol, Codex, Qwen3-Coder | Code generation, review, debugging, migration |
 
 ### Multimodal RAG
 
