@@ -2,6 +2,7 @@
 title: "Knowing Whether It Works"
 description: "Tests where the assertion is not equality but good enough. A twenty-case eval harness that fails the build on a real regression, why retrieval and generation have to be scored separately, and where a model judging a model quietly lies."
 pubDate: 2026-11-14
+updatedDate: 2026-12-03
 tags: ["ai-foundations", "ai-in-production", "evaluation", "testing"]
 cover: mirror
 coverVariant: 4
@@ -463,7 +464,14 @@ drop is always a bug; and fail on a generation drop past a small margin, with th
 failing case names printed so the margin is a decision somebody makes rather than
 a number that absorbs the news. The
 [MLOps guide](/guides/mlops-production-guide/), section 10, has the pipeline
-plumbing; the threshold is yours.
+plumbing.
+
+But the threshold is not only an engineering choice. Sit down with product
+before you build and agree two things. First, which mistakes are never okay,
+not even once. Those become cases that fail the build the moment they break.
+Second, how many answers can be just okay instead of good. That second one is
+where you will find you disagree, and it is much easier to settle before the
+first eval run than after, when everyone is already looking at a score.
 
 One practical note from running this twenty-case suite on a laptop: it takes
 minutes, not seconds. A model eval is not a unit test and should not live in the
