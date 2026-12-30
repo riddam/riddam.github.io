@@ -288,7 +288,11 @@ const jsonLd = article ? [articleLd, breadcrumbLd].filter(Boolean) : websiteLd;
               '.edgePath .path,.flowchart-link{stroke-width:1.5px}',
               '.marker{stroke-width:1.2px}',
               '.nodeLabel,.edgeLabel,.cluster-label{font-weight:500;letter-spacing:-0.005em}',
-              '.edgeLabel{padding:1px 5px;border-radius:5px}',
+              // Padding goes on the inner <p>, not on .edgeLabel: that is an
+              // inline span around a block, so padding there adds an empty line
+              // above and below the text, and the label's see-through backing
+              // then fades the arrow well beyond the words.
+              '.edgeLabel p{padding:1px 5px;border-radius:5px}',
             ].join(''),
           });
           await mermaid.run({ nodes: blocks });
