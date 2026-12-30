@@ -2,6 +2,7 @@
 title: "Where the Context Comes From"
 description: "Your message is the smallest part of what gets sent. The assembly order of a real request, why an instruction file is advice the model weighs rather than a rule the system enforces, and what compaction throws away."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "context-engineering", "claude-code"]
 cover: pyramid
 coverVariant: 3
@@ -444,7 +445,8 @@ Concretely, in Claude Code, each layer in the diagram has an address.
 
 The system prompt ships inside the binary and you do not edit it, although
 `--append-system-prompt` adds to it at launch. The instruction files are
-`CLAUDE.md` at the project root and at `~/.claude/CLAUDE.md`, plus
+`CLAUDE.md` at the project root (or `AGENTS.md`, when there is no `CLAUDE.md`) and
+at `~/.claude/CLAUDE.md`, plus
 `.claude/rules/` for rules scoped to particular paths, plus auto memory, which
 the tool writes for itself. Tool definitions are the built-in set plus whatever
 your MCP servers expose. Skills contribute only a name and a description until

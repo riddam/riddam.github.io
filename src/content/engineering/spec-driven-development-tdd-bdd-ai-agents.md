@@ -1,7 +1,8 @@
 ---
 title: "Spec-Driven Development: How It Differs from TDD and BDD, and How to Run It with AI Agents"
-description: "What spec-driven development actually adds when an AI agent writes the code — one feature built three ways with TDD, BDD and SDD, how the three stack, and how to run the loop in Claude Code, GitHub Copilot, Cursor, Spec Kit and Kiro."
+description: "What spec-driven development actually adds when an AI agent writes the code — one feature built three ways with TDD, BDD and SDD, how the three stack, and how to run the loop in Claude Code, GitHub Copilot, Grok Build (formerly Cursor), Spec Kit and Kiro."
 pubDate: 2026-09-26
+updatedDate: 2026-12-30
 tags: ["spec-driven-development", "ai-assisted-coding", "tdd", "bdd"]
 cover: cycle
 coverVariant: 2
@@ -14,7 +15,7 @@ The fix wasn't a better model or a longer prompt. It was moving my attention ups
 
 The industry has settled on a name for that habit: **spec-driven development**, or SDD. GitHub's [Spec Kit announcement](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/) describes the spec as "a contract for how your code should behave" that "becomes the source of truth your tools and AI agents use to generate, test, and validate code." Thoughtworks put the technique on its Technology Radar at *Assess* in November 2025.
 
-The question I get most about it is some version of *"isn't that just TDD?"* or *"isn't that just BDD?"* It isn't, and it doesn't replace either. This post shows why with one feature built three ways, then covers how to actually run SDD in Claude Code, GitHub Copilot, Cursor, and the two dedicated tools, Spec Kit and Kiro.
+The question I get most about it is some version of *"isn't that just TDD?"* or *"isn't that just BDD?"* It isn't, and it doesn't replace either. This post shows why with one feature built three ways, then covers how to actually run SDD in Claude Code, GitHub Copilot, Grok Build (the new name for Cursor), and the two dedicated tools, Spec Kit and Kiro.
 
 Prompt structure, instruction files and a definition of done for AI-assisted changes are already in my [AI coding playbook](/engineering/ai-assisted-coding-playbook/), so I'll link to those rather than repeat them.
 
@@ -248,7 +249,7 @@ Where I've landed: **spec-first for any change that touches more than one file o
 
 Tools name the steps differently, but the loop is the same everywhere:
 
-1. **Project rules, once.** The always-on context: stack, conventions, non-negotiables. Spec Kit calls it the constitution; Claude Code, Copilot and Cursor each have an instruction file. What belongs in one is covered in [the playbook's section on instruction files](/engineering/ai-assisted-coding-playbook/#11-instruction-files-reducing-bugs-through-grounding).
+1. **Project rules, once.** The always-on context: stack, conventions, non-negotiables. Spec Kit calls it the constitution; Claude Code, Copilot and Grok Build each have an instruction file. What belongs in one is covered in [the playbook's section on instruction files](/engineering/ai-assisted-coding-playbook/#11-instruction-files-reducing-bugs-through-grounding).
 2. **Specify.** What and why, gathered from your stakeholders, not invented by the agent. No libraries, no file layout.
 3. **Clarify.** Let the agent interrogate the spec before it plans. This is the cheapest step in the loop and the one people skip. When it finds a gap, take the question back to the stakeholder; don't let the agent answer its own question, because a confident guess at this stage can steer the whole feature away from what anyone asked for. **Checkpoint: you approve the spec.**
 4. **Design, then plan.** How: components, data model, interfaces, which existing code to reuse, and the alternatives you rejected. The agent can propose options; choosing between them means weighing them against budget, time, people and existing debt, and that stays yours. **Checkpoint: you approve the design and the plan.** This is where you catch the new dependency, the needless abstraction, the rewrite of something that works.
@@ -276,7 +277,7 @@ If you'd rather assemble your own workflow, these are the building blocks Claude
 
 **Project rules** go in `CLAUDE.md` at the repo root, which is read at the start of every session; Anthropic's [memory docs](https://code.claude.com/docs/en/memory) suggest keeping it under about 200 lines, with path-scoped rules in `.claude/rules/`. If your repo already has an `AGENTS.md` for other tools, Claude Code can read that too.
 
-**Plan mode** is the approval gate. `Shift+Tab` cycles into it, or prefix a single prompt with `/plan`, and Claude researches and proposes without editing anything until you approve. If you want planning to be the default for a repo, set it in `.claude/settings.json`:
+**Plan mode** is the approval gate. `Shift+Tab` cycles into it, or prefix a single prompt with `/plan`, and Claude researches and proposes without editing anything until you approve. If you want planning to be the default for a repo, set it in `.claude/settings.json`. Terminal sessions follow it; sessions started from the VS Code extension don't:
 
 ```json
 {
@@ -323,40 +324,29 @@ Copilot has grown the same set of pieces, under different names.
 
 **Project rules** go in `.github/copilot-instructions.md`, with path-specific rules in `.github/instructions/*.instructions.md` scoped by an `applyTo` glob. Copilot also reads `AGENTS.md`, and the [custom instructions docs](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) describe how the nearest one in the tree takes precedence.
 
-**Prompt files** are the equivalent of a skill: `.github/prompts/spec.prompt.md` becomes `/spec` in chat, and its frontmatter can pin the agent to planning so it can't start editing:
+**Skills** do the same job here: Copilot [loads them](https://code.visualstudio.com/docs/agent-customization/agent-skills) from `.github/skills/` or the repo's `.claude/skills/`, so the `/spec` skill above should work without changes. If you still have prompt files (`.github/prompts/*.prompt.md`), move them over. They only run in VS Code's older Local harness, which is removed in February 2027.
 
-```markdown
----
-description: Draft a feature spec before any code is written
-agent: plan
----
-
-Write specs/<NNN>-<slug>/spec.md with these sections: Why, Requirements (EARS),
-Acceptance scenarios, Edge cases, Non-goals, Constraints, Risks, Open questions.
-Mark assumptions as [NEEDS CLARIFICATION: ...]. Do not write or edit code.
-```
-
-**Custom agents** (they used to be called chat modes) live in `.github/agents/*.agent.md`, and their `handoffs` field is a neat fit for SDD's checkpoints: a spec-writing agent with read-only tools can end with a button that hands its output to the implementation agent, and nothing moves until you click it. In VS Code, `/plan` or the Plan agent covers step 4.
+**Custom agents** (they used to be called chat modes) live in `.github/agents/*.agent.md`, and handoffs between them are a neat fit for SDD's checkpoints: a spec-writing agent with read-only tools can offer to hand its output to the implementation agent, and nothing moves until you accept. In Copilot sessions that's off until you turn on `chat.agentHost.handoffs.enabled`. In VS Code, `/plan` or the Plan agent covers step 4.
 
 **Copilot cloud agent** — renamed from "coding agent" in April 2026 — handles the tail end. Put the spec in the issue, or link to `spec.md`, assign the issue to Copilot, and it works on a branch in its own environment. It can now research and plan before opening a pull request, and the pull request review is your final checkpoint. The better the spec in the issue, the less that review has to catch.
 
-## Running it in Cursor
+## Running it in Grok Build (formerly Cursor)
 
-I haven't used Cursor day to day, so this comes from [its documentation](https://cursor.com/docs/rules) rather than my own habits — but the mapping is direct.
+Cursor is now called Grok Build, though the folder names below still say `.cursor`. I haven't used it day to day, so this comes from [its documentation](https://docs.grok.com/build/agents-window/rules) rather than my own habits — but the mapping is direct.
 
-**Project rules** are `.mdc` files in `.cursor/rules/`, with frontmatter for `description`, `globs` and `alwaysApply`; note that plain `.md` files in that folder are ignored. The rule types are now called Always Apply, Apply Intelligently, Apply to Specific Files and Apply Manually. `AGENTS.md` is supported as well.
+**Project rules** are `.mdc` files in `.cursor/rules/`, with frontmatter for `description`, `globs` and `alwaysApply`; note that the Agents Window ignores plain `.md` files in that folder. The rule types are now called Always Apply, Apply Intelligently, Apply to Specific Files and Apply Manually. `AGENTS.md` is supported as well.
 
 **Plan Mode** is `Shift+Tab` from the chat input: the agent asks clarifying questions, researches, and writes an editable plan before building. Plans are saved in your home directory by default; use *Save to workspace* so the plan lands in the repo, where it can be reviewed like anything else.
 
-**Skills** are where Cursor is most convenient for a mixed team: alongside its own `.cursor/skills/`, it [also loads](https://cursor.com/docs/skills) skills from `.claude/skills/`. The `/spec` skill from the Claude Code section should work in both tools without changes. Longer tasks can go to Cloud Agents, formerly Background Agents.
+**Skills** are where Grok Build is most convenient for a mixed team: alongside its own `.cursor/skills/`, it [also loads](https://docs.grok.com/build/agents-window/skills) skills from `.claude/skills/`. The `/spec` skill from the Claude Code section should work in both tools without changes. Longer tasks can go to Cloud Agents, formerly Background Agents.
 
-That portability is worth leaning into generally. `AGENTS.md` is read by Copilot, Cursor and Kiro, and by Claude Code; specs are plain markdown in the repo. **Keep the spec in a file, not in a chat window**, and it outlives whichever tool you're using this quarter.
+That portability is worth leaning into generally. `AGENTS.md` is read by Copilot, Grok Build and Kiro, and by Claude Code; specs are plain markdown in the repo. **Keep the spec in a file, not in a chat window**, and it outlives whichever tool you're using this quarter.
 
 ## Dedicated tooling: Spec Kit and Kiro
 
 Everything above works with no extra tooling. The dedicated tools package the loop so that a team runs it the same way every time.
 
-**[GitHub Spec Kit](https://github.com/github/spec-kit)** was started by Den Delimarsky and John Lam at GitHub and reached 1.0 in August 2026. It's a CLI that installs the workflow into whichever agent you use — it lists 38 integrations, Claude Code, Copilot and Cursor among them:
+**[GitHub Spec Kit](https://github.com/github/spec-kit)** was started by Den Delimarsky and John Lam at GitHub and reached 1.0 in August 2026. It's a CLI that installs the workflow into whichever agent you use — it lists 41 integrations, Claude Code, Copilot and Grok Build among them:
 
 ```bash
 uv tool install specify-cli
@@ -402,4 +392,4 @@ How are you running this — spec in a file, spec in the prompt, or no spec at a
 - [Kiro documentation: specs](https://kiro.dev/docs/specs/), [OpenSpec](https://github.com/Fission-AI/OpenSpec), and [pytest-bdd](https://github.com/pytest-dev/pytest-bdd).
 - Jesse Vincent, [Superpowers](https://github.com/obra/superpowers).
 - OWASP, [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
-- Tool documentation: [Claude Code](https://code.claude.com/docs/en/memory), [GitHub Copilot custom instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions), [Cursor rules](https://cursor.com/docs/rules).
+- Tool documentation: [Claude Code](https://code.claude.com/docs/en/memory), [GitHub Copilot custom instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions), [Grok Build rules](https://docs.grok.com/build/agents-window/rules).

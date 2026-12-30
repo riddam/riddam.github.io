@@ -2,7 +2,7 @@
 title: "Harness Engineering: The Words for the Layer Around the Model"
 description: "Skills, subagents, hooks, MCP, slash commands, plugins, scopes — what each part of an AI coding harness is actually for, organised by who pulls the trigger, and mapped across Claude Code and GitHub Copilot."
 pubDate: 2026-10-06
-updatedDate: 2026-11-30
+updatedDate: 2026-12-30
 tags: ["harness-engineering", "claude-code", "github-copilot", "ai-assisted-coding"]
 cover: mirror
 coverVariant: 2
@@ -117,8 +117,8 @@ always-loaded taxes every turn.** A four-hundred-line `CLAUDE.md` is not a
 thorough `CLAUDE.md`, it is a recurring charge on every request you will ever
 make in that repo, and the model's attention to any one line of it falls as it
 grows. The same arithmetic applies to tools. Nine connected MCP servers means
-every one of their tool definitions sits in your prompt before you have typed a
-word.
+every one of their tool names sits in your prompt before you have typed a word,
+and the full definitions too in a harness that does not hold them back.
 
 This is also the right place to understand **subagents**, which usually get filed
 under delegation. Delegation is the use; the defining property is the *separate
@@ -141,13 +141,15 @@ one you picked.
 
 | Trigger | Parts | Guarantee | Right for |
 | --- | --- | --- | --- |
-| You, explicitly | Slash commands, prompt files | Runs when invoked, never otherwise | Deliberate, occasional work |
+| You, explicitly | Slash commands, skills called by name | Runs when invoked, never otherwise | Deliberate, occasional work |
 | The model, on judgement | Skills, subagents, tool calls | Usually fires, sometimes not | Expertise that applies *sometimes*, where the model can tell when |
 | The harness, deterministically | Hooks, permissions, settings | Always, by construction | Anything with "always" or "never" in it |
 
 **You, explicitly.** A [slash command](https://code.claude.com/docs/en/slash-commands)
 is a saved prompt you fire by name. Copilot's equivalent is a
-[prompt file](https://code.visualstudio.com/docs/agent-customization/prompt-files).
+[skill](https://code.visualstudio.com/docs/agent-customization/agent-skills) you
+call by name; its older [prompt files](https://code.visualstudio.com/docs/agent-customization/prompt-files)
+only run in the Local harness, which is on its way out.
 The guarantee is exact in both directions: it runs when you invoke it, and it
 never runs when you do not. That precision is the whole point for work you want
 to be deliberate about — a release checklist, a migration you run twice a year.
@@ -233,11 +235,12 @@ full list of servers a session loads.
 
 The cost is the part people discover late. An MCP server charges you before you
 use it, because every tool it exposes has a name, a description and a parameter
-schema, and all of that sits in the prompt from the first turn. A server with two
-hundred tools is a large, permanent tax on a context you were already managing
-carefully. The mitigations are worth knowing: toolsets, which let you enable a
+schema, and unless the harness holds them back, all of that sits in the prompt
+from the first turn. Without that, a server with two hundred tools is a large,
+permanent tax on a context you were already managing carefully. The mitigations are worth knowing: toolsets, which let you enable a
 subset; and deferred or searchable tools, where the harness holds only the names
-and fetches a schema when the model actually wants one.
+and fetches a schema when the model actually wants one. Claude Code now does the
+second by default.
 
 [Permissions](https://code.claude.com/docs/en/permissions) are the layer that makes any of
 this survivable. Allow and deny lists decide which tool calls run without asking,
@@ -312,9 +315,9 @@ The strongest evidence is not that the two harnesses have similar ideas — it i
 that they have started reading each other's files.
 
 Copilot's [agent skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
-load from `.claude/skills/` and `~/.claude/skills/` as well as its own
+load from a repository's `.claude/skills/` as well as its own
 directories. Its [custom agents](https://code.visualstudio.com/docs/agent-customization/custom-agents)
-load from `.claude/agents` and `~/.claude/agents`. And both define a skill the
+load from a repository's `.claude/agents`. And both define a skill the
 same way: a directory containing a `SKILL.md` whose description tells the model
 when to use it.
 
@@ -332,16 +335,16 @@ a distinction worth keeping, because it tells you the convergence is happening a
 the editor layer first.
 
 All of that is documented behaviour in Copilot's own docs, checked on 6 October
-2026 (the instructions-file row again on 30 November), not a pattern I am
+2026 (and again, with corrections, on 30 December), not a pattern I am
 inferring. Here is the mapping:
 
 | Concept | Claude Code | GitHub Copilot |
 | --- | --- | --- |
-| Always-loaded project instructions | `CLAUDE.md` | `.github/copilot-instructions.md` or `AGENTS.md` (VS Code's Claude harness reads `CLAUDE.md`) |
+| Always-loaded project instructions | `CLAUDE.md`, or `AGENTS.md` when there is none | `.github/copilot-instructions.md` or `AGENTS.md` (VS Code's Claude harness reads `CLAUDE.md`) |
 | Scoped instructions | `.claude/rules/*.md`, scoped by a `paths` glob | `*.instructions.md`, attached by an `applyTo` glob |
 | Skills | `SKILL.md` under `.claude/skills/` | `SKILL.md` under `.github/skills/`, `.claude/skills/` or `.agents/skills/` |
 | Subagents / custom agents | `.claude/agents/*.md` | `*.agent.md` under `.github/agents` or `.claude/agents` |
-| User-invoked | Slash commands | `*.prompt.md` prompt files, migrating to agent skills |
+| User-invoked | Slash commands | Skills called by name (`*.prompt.md` prompt files only in the Local harness) |
 | Deterministic | Hooks in settings | Hooks from `.github/hooks/*.json` (in preview) |
 | External systems | MCP, `.mcp.json` | MCP, `.mcp.json` or `~/.copilot/mcp-config.json` |
 | Packaging | Plugins and marketplaces | Agent plugins and a marketplace |
@@ -353,8 +356,8 @@ different spellings: Copilot's `*.instructions.md` carries an `applyTo` glob —
 [`.claude/rules/`](https://code.claude.com/docs/en/memory) files carry a `paths`
 list in their frontmatter. Either way the file stays out of context until you
 touch a file it matches, which is the cheapest win in this entire post for a repo
-with several stacks in it. And Copilot's prompt files are documented as migrating
-to agent skills; I am reporting that, not predicting when it finishes.
+with several stacks in it. And Copilot's prompt files only run in the Local
+harness, so they go when it does, in February 2027; skills are the replacement.
 
 Now the limit, which matters more than the table. **The concepts port. The
 configuration does not.** VS Code's documentation is explicit that supported
@@ -389,7 +392,7 @@ The whole post, as a list you can keep:
 - Must happen every time → a hook or a setting.
 - Should happen when relevant, and the model can tell → a skill.
 - Needs its own context, or can run in parallel → a subagent.
-- You will decide when → a slash command or a prompt file.
+- You will decide when → a slash command.
 - Needs data or actions from outside the repo → an MCP server.
 - True for everyone on the repo → project scope; true only for you → user scope.
 - You want other teams to have it → package it.
@@ -463,7 +466,7 @@ which is the best single map of Copilot's extension points.
 - [Hooks](https://code.visualstudio.com/docs/agent-customization/hooks) — read this
   one before assuming a Claude Code hook will port.
 - [MCP servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
-  — `.vscode/mcp.json`, the portable `.mcp.json`, and user-level configuration.
+  — the portable `.mcp.json` and user-level configuration.
 - [Creating custom agents for the cloud agent](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/create-custom-agents)
   on GitHub Docs, and the
   [custom agents changelog](https://github.blog/changelog/2025-10-28-custom-agents-for-github-copilot/)

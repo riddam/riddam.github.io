@@ -2,6 +2,7 @@
 title: "MCP, Explained Without the Spec"
 description: "What the Model Context Protocol actually is, in plain words: the problem it solves, what a server offers, which side your editor is on, what local and remote transports really change, and what crosses the wire — shown on a real handshake."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "mcp", "claude-code"]
 cover: gate
 coverVariant: 2
@@ -266,7 +267,7 @@ server reports that it offers tools, and that it may tell me if the list changes
 
 One thing to notice before you read on: the revision both sides agree on here is
 `2025-11-25`, not the `2026-07-28` this post cites throughout. The published
-revision and the revision implementations actually negotiate are two different
+revision and the one a given pair actually negotiates can be two different
 things, and the next post takes that apart on a server you build yourself —
 [build a small MCP server and watch the wire](/engineering/build-a-small-mcp-server/).
 
@@ -295,12 +296,15 @@ characters**, fourteen tools, with **4,108 characters of description text** alon
 Run through a tokeniser, that single response is **3,374 tokens**.
 
 Those tokens are not a one-off. Tool definitions go into the model's context so
-it knows what it may ask for, which means that server costs you about three and
-a half thousand tokens on *every single turn* of *every conversation* for as
-long as it is connected, whether or not you touch a file. It is the appliance
+it knows what it may ask for. In a client that loads them all up front, that
+server costs you about three and a half thousand tokens on *every single turn* of
+*every conversation* for as long as it is connected, whether or not you touch a
+file. It is the appliance
 drawing current while you are not using it. Install four servers of that size
 and you have given away a meaningful slice of your window before you type
-anything. This is the most practical reason to uninstall servers you do not use,
+anything. Claude Code now avoids most of this by default: it sends only the tool
+names and the server's instructions, and fetches a definition when the model wants
+that tool. Even so, this is the most practical reason to uninstall servers you do not use,
 and it has nothing to do with security.
 
 Here is one tool definition, trimmed to the parts that matter:
@@ -393,7 +397,7 @@ explicitly block them. If you run agents in CI, that sentence is your homework.
 The same shape exists in GitHub Copilot: servers are configured per workspace or
 for your user, the tools show up in the agent's tool list, and you approve them
 before they run. The parts that transfer are the ones above — a server is a
-program, its tool definitions cost context on every turn, and the config file in
+program, its tools cost context on every turn, and the config file in
 front of you is not the whole list. The part that does not transfer is where to
 click, which is the part that changes every few months anyway.
 

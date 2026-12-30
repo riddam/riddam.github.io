@@ -2,7 +2,7 @@
 title: "AI Architecture: A Practitioner's Field Guide (2026)"
 description: "A practitioner's blueprint covering every layer of modern AI systems — foundation model selection, RAG, fine-tuning, agentic patterns, LLMOps, safety, cloud platforms, and the trade-offs behind each decision."
 pubDate: 2026-07-11
-updatedDate: 2026-11-30
+updatedDate: 2026-12-30
 tags: ["ai-architecture", "llm", "rag", "agents"]
 cover: ai
 ---
@@ -42,25 +42,25 @@ AI architecture in 2026 is no longer "pick a model and prompt it." It's a layere
 
 | Provider | Frontier | Workhorse | Fast / cheap | Strengths |
 |---|---|---|---|---|
-| Anthropic | Claude Fable 5.2 (most capable) / Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 | Safety, long context (1M across the current lineup), coding, structured output |
-| OpenAI | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6.1 Terra / GPT-6 Luna | Ecosystem breadth, multimodal, reasoning |
-| Google | Gemini 4 Carbon | Gemini 4 Argon | Gemini 4 Hydrogen; Gemini 3.5 Flash-Lite for the lowest cost | Multimodal native, huge context (1M+), Google integration |
+| Anthropic | Claude Fable 5.2 (most capable) / Opus 5.6 | Claude Sonnet 5.6 | Claude Haiku 5.5 | Safety, long context (1M across the current lineup), coding, structured output |
+| OpenAI | GPT-6.3 Astra | GPT-6.2 Sol | GPT-6.1 Terra / GPT-6 Luna | Ecosystem breadth, multimodal, reasoning |
+| Google | Gemini 4 Carbon | Gemini 4 Neon | Gemini Helium; Gemini 3.5 Flash-Lite for the lowest cost | Multimodal native, huge context (1M+), Google integration |
 | Meta | Muse Wonder (preview) | Muse Spark (API in public preview; open weights as Muse Spark Open) | Muse Ember | Open weights (Muse Spark Open, Llama 4): self-hostable, fine-tunable, no API dependency |
-| Mistral | Mistral Large 4 | Mistral Medium 3.5 | Mistral Small 4 | EU-hosted, multilingual, open weights for most current models |
-| DeepSeek | DeepSeek-V4-Pro (V4.1-Pro pending) | DeepSeek-V4.1-Flash | — | Open weights, reasoning, cost-efficient, China-based |
+| Mistral | Mistral Large 4 | Mistral 5 Flash (preview) | Mistral Small 4 / Mistral 5 Nano (preview) | EU-hosted, multilingual, open weights for most current models |
+| DeepSeek | DeepSeek-V4-Pro | DeepSeek-V4.1-Flash | — | Open weights, reasoning, cost-efficient, China-based |
 
 ### Model selection decision framework
 
 **Fig 02.1 — How to choose a model**
 
-- Need **maximum reasoning / complex tasks** (low volume, high stakes)? → **Frontier (Fable 5.2 / Opus 5.5 / GPT-6.2 Astra / Gemini 4 Carbon)**
-- Need **balanced cost + capability** for most production workloads? → **Workhorse (Sonnet 5.5 / GPT-6.2 Sol / Gemini 4 Argon)**
-- Need **fast, cheap** for classification / routing / high-volume simple tasks? → **Fast (Haiku 5.5 / GPT-6 Luna / Gemini 4 Hydrogen)**
+- Need **maximum reasoning / complex tasks** (low volume, high stakes)? → **Frontier (Fable 5.2 / Opus 5.6 / GPT-6.3 Astra / Gemini 4 Carbon)**
+- Need **balanced cost + capability** for most production workloads? → **Workhorse (Sonnet 5.6 / GPT-6.2 Sol / Gemini 4 Neon)**
+- Need **fast, cheap** for classification / routing / high-volume simple tasks? → **Fast (Haiku 5.5 / GPT-6 Luna / Gemini Helium)**
 - Need **data sovereignty / no vendor lock-in / custom fine-tuning**? → **Open weights (Llama / Mistral / DeepSeek)**
 
 > **Trade-off — closed API vs open weights:** **Closed API** (Claude, GPT) = highest capability, zero infra, pay-per-token, vendor lock-in. **Open weights** (Llama, Mistral) = self-hostable, fine-tunable, no per-token API cost — but you own GPU infra, ops, and security. Most production systems use a **mix**: closed API for the hard reasoning, open weights for high-volume/sensitive tasks.
 
-> **Key principle — right-size the model:** Don't use a frontier model for everything. In a multi-agent system, the **router** uses a fast/cheap model (Haiku 5.5), the **main agent** uses the workhorse (Sonnet 5.5), and only the **hardest reasoning steps** escalate to frontier (Opus 5.5 / Fable 5.2). At list input prices Sonnet 5.5 costs a quarter of Fable 5.2 per token and Haiku 5.5 an eightieth (on prompts up to 100K tokens), so keeping most traffic off the frontier tier cuts cost substantially versus using it everywhere.
+> **Key principle — right-size the model:** Don't use a frontier model for everything. In a multi-agent system, the **router** uses a fast/cheap model (Haiku 5.5), the **main agent** uses the workhorse (Sonnet 5.6), and only the **hardest reasoning steps** escalate to frontier (Opus 5.6 / Fable 5.2). At list input prices Sonnet 5.6 costs a quarter of Fable 5.2 per token and Haiku 5.5 an eightieth (on prompts up to 100K tokens), so keeping most traffic off the frontier tier cuts cost substantially versus using it everywhere.
 
 ## 03 — The Customization Ladder
 
@@ -350,7 +350,7 @@ flowchart TD
 - **Context isolation:** each agent gets only the context it needs — never share the coordinator's full history (prevents context pollution).
 - **Structured handoffs:** pass JSON between agents, not raw text — preserves attribution and structure.
 - **Minimal footprint:** each agent scoped to a single responsibility and returns a focused result.
-- **Right-size models:** router = Haiku 5.5; workers = Sonnet 5.5; hardest reasoning = Opus 5.5 / Fable 5.2.
+- **Right-size models:** router = Haiku 5.5; workers = Sonnet 5.6; hardest reasoning = Opus 5.6 / Fable 5.2.
 - **Observability:** log every agent call, tool use, and decision at the coordinator level. You cannot debug what you cannot see.
 
 > **Common mistake:** Building a multi-agent system when a single agent with tools would suffice. Multi-agent adds latency, cost, and debugging complexity. Start with the simplest architecture that works, and only add agents when you hit a clear capability ceiling.
@@ -444,7 +444,7 @@ A centralized proxy between your application and LLM providers. It handles: rate
 
 - **NVIDIA H100/H200 (Hopper):** previous generation but still the most widely available, with the broadest framework support.
 - **NVIDIA B200/B300 (Blackwell / Blackwell Ultra):** the current generation, in volume across the major clouds (AWS P6 instances, for example); the next generation, Vera Rubin, began ramping in the second half of 2026.
-- **Google TPUs (Trillium v6e, Ironwood):** competitive for training and serving large models on Google Cloud; JAX-first, with PyTorch via PyTorch/XLA and native PyTorch support (TorchTPU) announced in 2026.
+- **Google TPUs (Trillium v6e, Ironwood):** competitive for training and serving large models on Google Cloud; JAX-first, with PyTorch through TorchTPU, which replaced the now-deprecated PyTorch/XLA in October 2026.
 - **AMD Instinct MI350/MI400 series:** growing alternative; good cost/performance for inference.
 
 > **Trade-off — API vs self-host:** **API** wins when: you're under ~$50K/mo in inference, you want the latest models immediately, you don't have GPU ops expertise. **Self-host** wins when: you're spending $100K+/mo (amortized GPU cost is lower), you need data sovereignty, or you've fine-tuned open weights. Most enterprises use both — API for frontier reasoning, self-hosted for high-volume / sensitive tasks.
@@ -455,11 +455,11 @@ Modern AI systems aren't text-only. **Multimodal** models process images, audio,
 
 | Modality | Models (2026) | Use cases |
 |---|---|---|
-| Vision (image → text) | Claude Sonnet 5.5 / Opus 5.5, GPT-6.2, Gemini 4 | Document understanding, UI analysis, image description, OCR replacement |
-| Image generation | GPT-Image-2.6, Midjourney, Stable Diffusion 3.5, Nano Banana 2.1 and Nano Banana Pro (Gemini 3 Pro Image) | Creative assets, product mockups, data visualization |
+| Vision (image → text) | Claude Sonnet 5.6 / Opus 5.6, GPT-6.3 Astra / GPT-6.2 Sol, Gemini 4 | Document understanding, UI analysis, image description, OCR replacement |
+| Image generation | GPT-Image-2.6, Midjourney, Stable Diffusion 3.5, Nano Banana 3 and Nano Banana Pro (Gemini 3 Pro Image) | Creative assets, product mockups, data visualization |
 | Audio / speech | gpt-transcribe or open-weight Whisper (STT), OpenAI realtime models such as gpt-realtime-2.1 (native speech-to-speech), ElevenLabs (TTS) | Transcription, voice agents, real-time conversation |
 | Video | Gemini (native video understanding), Google Veo 3.1, Runway Gen-4.5 | Video understanding, generation, editing |
-| Code | Claude (Opus 5.5 / Sonnet 5.5), GPT-6.2 Sol, Codex, Qwen3-Coder | Code generation, review, debugging, migration |
+| Code | Claude (Opus 5.6 / Sonnet 5.6), GPT-6.2 Sol, Codex, Qwen3-Coder | Code generation, review, debugging, migration |
 
 ### Multimodal RAG
 
@@ -491,10 +491,10 @@ Knowing the patterns (§03–§08) is half the job. The other half is knowing **
 | **RAG — embedding** | Gemini Embedding (gemini-embedding-2 / -001) | Bedrock Embeddings (Titan / Cohere) | Azure OpenAI Embeddings (ada-002/3-large) |
 | **RAG — orchestration** | RAG Engine on Agent Platform (formerly Vertex AI RAG Engine) | Bedrock Knowledge Bases + AgentCore | Foundry Agent Service (Prompt flow retires April 2027) |
 | **MLOps pipeline** | Agent Platform Pipelines (formerly Vertex AI Pipelines; Kubeflow) | SageMaker Pipelines | Azure ML Pipelines |
-| **Experiment tracking** | Experiments on Agent Platform (formerly Vertex AI Experiments) | SageMaker Experiments / MLflow on SageMaker | Azure ML + MLflow |
+| **Experiment tracking** | Experiments on Agent Platform (formerly Vertex AI Experiments) | MLflow on SageMaker | Azure ML + MLflow |
 | **Model registry** | Model Registry on Agent Platform (formerly Vertex AI Model Registry) | SageMaker Model Registry | Azure ML Model Registry |
 | **Feature store** | Feature Store on Agent Platform (formerly Vertex AI Feature Store) | SageMaker Feature Store | Azure ML Managed Feature Store |
-| **Data labeling** | Data Labeling on Agent Platform (formerly Vertex AI Data Labeling; self-serve only — Google's managed labeling service shut down in 2024) | SageMaker Ground Truth | Azure ML Data Labeling |
+| **Data labeling** | Data Labeling on Agent Platform (formerly Vertex AI Data Labeling; self-serve only — Google's managed labeling service shut down in 2024) | SageMaker Ground Truth (closed to new customers) | Azure ML Data Labeling |
 | **AutoML** | AutoML on Agent Platform (formerly Vertex AI AutoML; image and tabular) | SageMaker Canvas (now includes Autopilot) | Azure AutoML |
 | **AI safety / guardrails** | Model Armor + VPC-SC | Bedrock Guardrails | Azure AI Content Safety |
 | **Agent framework** | Agent Builder / Agent Runtime (formerly Vertex AI Agent Engine) | Bedrock AgentCore (Bedrock Agents is in maintenance mode) | Foundry Agent Service (formerly Azure AI Agent Service) |

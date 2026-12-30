@@ -2,7 +2,7 @@
 title: "Who Is Allowed to Do What"
 description: "The difference between asking an agent not to and actually stopping it. Permission prompts, allowlists, deny rules, sandboxes and hooks — which of them depend on your judgement in the moment, and which hold when text in a file tells the agent to do something else."
 pubDate: 2026-10-24
-updatedDate: 2026-11-30
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "security", "claude-code"]
 cover: gate
 coverVariant: 4
@@ -30,8 +30,8 @@ claim.*
   and nothing marks them as data rather than orders. That is
   [prompt injection](/engineering/the-ai-vocabulary/#prompt-injection).
 - Filesystem and network isolation — a [sandbox](/engineering/the-ai-vocabulary/#sandbox) — is the only
-  control that holds when the agent stops cooperating, because the operating
-  system enforces it rather than the model obeying.
+  control the operating system enforces, rather than the model obeying. It holds
+  only for what runs inside it, and by default the agent can ask to step outside.
 
 ## Where this sits
 
@@ -100,7 +100,8 @@ awake.
 
 Every control in this post is one of those three, and almost every unhappy story
 is a sign where somebody needed a lock. Sections 03 to 05 are the signs and the
-person at the door. Section 06 is the only lock. Section 07 is the one control
+person at the door. Section 06 is the only lock, once you
+have turned the key. Section 07 is the one control
 that is neither: a rule that runs as code.
 
 So how good a sign is an instruction file?
@@ -430,17 +431,22 @@ command runs in a network namespace with no connection to your network, and
 everything goes through a proxy that checks each hostname against an allowlist
 that starts empty.
 
-The documentation puts the difference in one sentence, and it is the one this
-post has been walking towards. Permission decisions are evaluated before a
-command runs, from the command string. The operating system enforces the sandbox
-boundary on the running process, "so it holds regardless of what the model chose
-to run and even if an allowed command does more than its name suggests."
+The difference is where the check happens. Permission decisions are made before
+a command runs, from the command string. The operating system enforces the
+sandbox on the running process, whatever the command was called.
+
+**The defaults leave two doors open.** A host that is not on the allowlist is not
+refused; your permission mode decides, so in a permissive mode the command can
+still connect. And when the sandbox blocks a command, the agent can ask to rerun
+it outside. In `auto` mode that rerun can happen without anyone asking you. Two
+settings close the doors: `sandbox.network.strictAllowlist` set to `true`, and
+`sandbox.allowUnsandboxedCommands` set to `false`. Without them, what you have is
+a lock with the key left in it.
 
 Read that against section 04. A deny rule asks *does this string look like the
 thing I forbade?* A sandbox asks nothing; it confines rather than matches, and
-whether the agent meant well never arises. The same page says why you want both:
-sandbox restrictions still apply even if a prompt injection bypasses the model's
-decision-making.
+whether the agent meant well never arises. With both doors closed, that stays
+true even when a prompt injection has already won the argument with the model.
 
 ```mermaid
 flowchart LR
@@ -448,7 +454,7 @@ flowchart LR
   M --> R["Asks to run<br/>a network command"]
   R --> P{"Permission prompt"}
   P -- "you were not reading" --> X["It runs"]
-  R --> S{"Sandbox:<br/>no network"}
+  R --> S{"Sandbox,<br/>both doors closed"}
   S -- "regardless of consent" --> B["It cannot run"]
 ```
 
@@ -456,8 +462,10 @@ flowchart LR
 paying attention.*
 
 Two limits, because a lock you misunderstand is worse than a sign you
-understand. The vendor states both itself, in a section headed *Limitations*
-that opens: "Sandboxing reduces risk but is not a complete isolation boundary."
+understand. The vendor now opens its page with the warning: "Bash sandboxing
+isn't a security boundary." Anyone who can choose the commands the agent runs, it
+says, can get around it, and its answer for real isolation is a container or a
+virtual machine.
 
 **It covers shell commands, not everything.** The built-in file and web tools
 follow permission rules instead, and so do hooks, local MCP servers and other
@@ -465,11 +473,12 @@ helper processes, all with your full access. One boundary around all of that
 means running the agent process itself inside a container or the sandbox
 runtime.
 
-**The network allowlist is a hostname allowlist, and reads are wide.** By
-default the proxy does not inspect TLS, so it decides from the hostname the
-client supplied, and the page warns that allowing broad domains "can create
-paths for data exfiltration". Sandboxed commands can also read most of the
-machine, including credential files, until you narrow that separately.
+**The network allowlist is a hostname allowlist, and reads are wide.** The proxy
+checks hostnames, which the documentation says "can leave room for domain
+fronting", and a command can send anything it reads to a host you allowed.
+Sandboxed commands can also read most of the machine. Since v2.1.341 the common
+credential folders, such as `~/.ssh` and `~/.aws`, are hidden by default; anything
+else sensitive stays readable until you deny it yourself.
 
 The right posture for the strongest control in the list.
 
@@ -562,8 +571,9 @@ Case three is the lesson, and I left it in rather than fixing it. The hook block
 the file tools and lets a shell redirect to the same path straight through,
 because I wrote it to look at `Edit` and `Write`. It is section 04 in a different
 costume: **a rule covers the shape you wrote it for.** The fix is not a cleverer
-hook. It is the sandbox, which denies the write by path and does not care which
-program attempted it.
+hook. It is the sandbox, told to block writes to that folder and not allowed to
+rerun commands outside itself. Then it does not matter which program attempted
+the write.
 
 Be clear about what I did: the script ran and those exit codes are real, but I
 did not wire it into a live session, so you have seen the script behaving
@@ -618,18 +628,18 @@ shell commands, MCP tools, or the programs hooks run." Turn it on, and keep
 sandboxing for the Bash half.
 
 **Sandboxing** is `/sandbox`, or `sandbox.enabled` in a settings file, and it is
-off by default. Filesystem and network isolation are separate and both matter:
+off by default. Turning it on is half the job; the two settings from section 06
+are the other half. Filesystem and network isolation are separate and both matter:
 without the network half a compromised agent could exfiltrate files, and without
 the filesystem half it could backdoor its way to network access.
 
 **Where Copilot differs.** The shape is the same, and two details carry across.
 Its terminal auto-approval is a rule system like allow rules, with identical
-honesty attached: "the rule-based auto-approval system uses best-effort command
-parsing that has known limitations", and "quote concatenation or shell aliases
-might bypass the rules." Its agent sandboxing is OS-level isolation of shell
-commands and child processes, limited as plainly: "It is not a virtual machine or
-user-account boundary, a standalone security boundary, or a replacement for
-endpoint security."
+honesty attached: "Auto-approval rules use best-effort command parsing", and "A
+command matching a rule isn't proof that its effects are safe." Its agent
+sandboxing is OS-level isolation of shell commands and child processes, limited as
+plainly: "Sandboxing isn't a virtual machine, a user-account boundary, or a
+replacement for endpoint security."
 
 ## 09 — Going deeper: excessive agency
 
@@ -690,7 +700,8 @@ text in the window arrives through the safest tool you have.
 
 ## References and further reading
 
-Every vendor page below was fetched on 10 October 2026. These are living pages
+Every vendor page below was fetched on 10 October 2026, and the sandboxing pages
+again on 30 December, after their advice changed. These are living pages
 with no revision of their own and their paths move; treat each as a pointer to
 the current page.
 
@@ -706,8 +717,8 @@ the current page.
   behind the claim in 03 that a spoken boundary blocks but does not survive
   compaction.
 - [Configure the sandboxed Bash tool](https://code.claude.com/docs/en/sandboxing)
-  and [hooks](https://code.claude.com/docs/en/hooks) — the enforcement sentence
-  section 06 quotes and a candid *Limitations* section; then the hook event list,
+  and [hooks](https://code.claude.com/docs/en/hooks) — the warning section 06
+  quotes, with the settings themselves on its [setup page](https://code.claude.com/docs/en/sandbox-setup); then the hook event list,
   the exit-code contract, and the disclaimer about full user permissions.
 - [OWASP's *Prompt Injection*](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
   and [*Excessive Agency*](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)

@@ -2,7 +2,7 @@
 title: "Making AI Coding Assistants Reliable: My Playbook"
 description: "The working discipline I've settled on for getting dependable, secure, low-regret results from AI coding assistants — prompting frameworks, model selection, context hygiene, and safety rules, learned the hard way."
 pubDate: 2026-06-04
-updatedDate: 2026-11-30
+updatedDate: 2026-12-30
 tags: ["ai-assisted-coding", "github-copilot", "prompting", "developer-productivity"]
 cover: assist
 ---
@@ -17,18 +17,18 @@ The goal is simple: make AI coding assistance **reliable, secure, and low-regret
 
 **Defaults**
 
-- Default model: **Claude Sonnet 5.5** (or Copilot's Auto model selection on the Balance tier)
+- Default model: **Claude Sonnet 5.6** (or Copilot's Auto model selection on the Balance tier)
 - Default workflow: **Ask → Plan → Agent → Review → Test**
 - Rule: small diffs, explicit constraints, always add or verify tests
 
-**Model ladder** (as of November 2026 — revisit quarterly, this changes fast)
+**Model ladder** (as of December 2026 — revisit quarterly, this changes fast)
 
-- Quick tiny edits → **Claude Haiku 5.5**, or a fast Gemini (Gemini 3.8 Flash, or the newer Gemini 4 Hydrogen)
-- Most coding tasks → **Claude Sonnet 5.5**
-- Multi-file patch + lots of tests → **Claude Sonnet 5.5**, or **GPT-6.2 Sol** (OpenAI's current coding tier) as a different family
-- Long-running agent work / deep debugging / security review → **Claude Opus 5.5**
-- Problems Opus 5.5 at high effort still can't crack → **Claude Fable 5.2**, if your admin has enabled it
-- Second opinion → a different vendor's frontier model (**GPT-6.2 Astra** or **Gemini 4 Carbon**), or Rubber Duck in VS Code
+- Quick tiny edits → **Claude Haiku 5.5**, or a fast Gemini (Gemini Helium)
+- Most coding tasks → **Claude Sonnet 5.6**
+- Multi-file patch + lots of tests → **Claude Sonnet 5.6**, or **GPT-6.2 Sol** (OpenAI's current coding tier) as a different family
+- Long-running agent work / deep debugging / security review → **Claude Opus 5.6** if your admin has enabled it, otherwise **Claude Opus 5.5**
+- Problems Opus at high effort still can't crack → **Claude Fable 5.2**, if your admin has enabled it
+- Second opinion → a different vendor's frontier model (**GPT-6.3 Astra** or **Gemini 4 Carbon**), or Rubber Duck in VS Code
 
 ## 1. What an AI Assistant Is (and Isn't)
 
@@ -124,14 +124,14 @@ Think of the context window as working memory: if *you'd* be overwhelmed by 30 o
 
 The current generation of models is optimized for agentic workflows and long-horizon coding, not just chat. Use a ladder to balance cost, speed, and accuracy — and expect this table to age; revisit whatever your tool offers every quarter.
 
-| Situation | My pick (November 2026) | Why |
+| Situation | My pick (December 2026) | Why |
 | --- | --- | --- |
-| Default daily driver | **Claude Sonnet 5.5** | Near-frontier quality on coding and agentic work at mid-tier cost. Handles most planning and implementation. |
+| Default daily driver | **Claude Sonnet 5.6** | Near-frontier quality on coding and agentic work at mid-tier cost. Handles most planning and implementation. |
 | Quick tasks / tiny edits | **Claude Haiku 5.5** / a fast Gemini | Surgical for scoped edits, boilerplate tests, renames, and docs — at a fraction of the cost. Haiku 5.5 has been in Copilot since October 2026. |
-| Multi-file patch + heavy tests | **Claude Sonnet 5.5**, or **GPT-6.2 Sol** | Sonnet handles most of these; GPT-6.2 Sol, OpenAI's current coding tier, is a strong alternative family for structured, multi-file changes. |
-| Long-running agent work / deep debugging / security review | **Claude Opus 5.5** | The heavy artillery: long-horizon autonomy, strong first-try rate on complex tasks, 1M-token context (opt-in in the model picker) for sprawling codebases. |
-| Hardest problems, after Opus 5.5 at high effort has failed | **Claude Fable 5.2** | In Copilot since 9 November 2026 on Pro+, Max, Business and Enterprise, but the admin policy is off by default. Anthropic retains prompts and outputs to run its safety checks, so unless your organization has a zero-data-retention arrangement, keep customer data out of that session. Anthropic itself recommends starting on Opus. |
-| Second opinion / logic check | **A different vendor's frontier model** (GPT-6.2 Astra, Gemini 4 Carbon) | Different training, different blind spots — a useful cross-check on architectural trade-offs and math-heavy algorithms. |
+| Multi-file patch + heavy tests | **Claude Sonnet 5.6**, or **GPT-6.2 Sol** | Sonnet handles most of these; GPT-6.2 Sol, OpenAI's current coding tier, is a strong alternative family for structured, multi-file changes. |
+| Long-running agent work / deep debugging / security review | **Claude Opus 5.6**, or **Opus 5.5** where it isn't enabled | The heavy artillery: long-horizon autonomy, strong first-try rate on complex tasks, 1M-token context (opt-in in the model picker) for sprawling codebases. Opus 5.6 reached Copilot on 21 December 2026 and is off by default for organizations without a zero-data-retention arrangement, for the same reason as Fable below. |
+| Hardest problems, after Opus at high effort has failed | **Claude Fable 5.2** | In Copilot since 9 November 2026 on Pro+, Max, Business and Enterprise, but the admin policy is off by default. Anthropic retains prompts and outputs to run its safety checks, so unless your organization has a zero-data-retention arrangement, keep customer data out of that session. Anthropic itself recommends starting on Opus. |
+| Second opinion / logic check | **A different vendor's frontier model** (GPT-6.3 Astra, Gemini 4 Carbon) | Different training, different blind spots — a useful cross-check on architectural trade-offs and math-heavy algorithms. |
 | Unsure | **Auto** (Balance tier) or **Copilot Fusion** | Auto picks per request and shows which model answered. Fusion can also split a task across models, one drafting while another reviews, and bills each model at its own rate. |
 
 ### The escalation strategy
@@ -142,17 +142,17 @@ Don't sit on one model all day — switch based on the risk profile of the task:
 flowchart TD
   A["Task arrives"] --> B{"Risk and complexity?"}
   B -->|"mechanical: renames,<br/>boilerplate, docs"| C["Downgrade<br/>Haiku 5.5 / fast tier"]
-  B -->|"normal feature work,<br/>planning, tests"| D["Default<br/>Claude Sonnet 5.5"]
-  B -->|"high ambiguity: security audit,<br/>15+ interdependent files,<br/>race conditions"| E["Upgrade<br/>Claude Opus 5.5"]
+  B -->|"normal feature work,<br/>planning, tests"| D["Default<br/>Claude Sonnet 5.6"]
+  B -->|"high ambiguity: security audit,<br/>15+ interdependent files,<br/>race conditions"| E["Upgrade<br/>Claude Opus 5.6,<br/>or 5.5 if not enabled"]
   D -->|"stuck or hallucinating<br/>an internal API"| F["Cross-check<br/>a different model family"]
   E -->|"still failing<br/>at high effort"| G["Escalate<br/>Claude Fable 5.2, if enabled"]
 ```
 
-**Try a higher effort level before a bigger model.** Opus 5.5 at higher effort (set it from the model picker) often solves what looked like a reason to move up, and if a model keeps inventing an internal API, the fix is usually more context (section 5), not a bigger model. When that still fails, try a different family — specialized code models are often more rigid (in a good way) about sticking to the signatures you provide.
+**Try a higher effort level before a bigger model.** Opus at higher effort (set it from the model picker) often solves what looked like a reason to move up, and if a model keeps inventing an internal API, the fix is usually more context (section 5), not a bigger model. When that still fails, try a different family — specialized code models are often more rigid (in a good way) about sticking to the signatures you provide.
 
-**Check what you've pinned.** Copilot retired Claude Opus 4.7 on 2 October 2026, and Claude Opus 4.8, Claude Opus 5 and GPT-5.6 Terra on 16 November. Any prompt file, custom agent or script that names one of them needs a new model.
+**Check what you've pinned.** Copilot retired Claude Opus 4.7 on 2 October 2026, Claude Opus 4.8, Claude Opus 5 and GPT-5.6 Terra on 16 November, and Claude Haiku 4.5, Claude Fable 5, Gemini 3.8 Flash and Gemini 4 Argon on 14 December. Any prompt file, custom agent or script that names one of them needs a new model.
 
-**Settle model arguments with data.** VS Code's Compare Models (preview) runs the same task on several models or harnesses side by side, and an optional judge model recommends one. Run one real ticket on Sonnet 5.5 and Opus 5.5 before you change a team default.
+**Settle model arguments with data.** VS Code's Compare Models (in the Agents window) runs the same task on several models or harnesses side by side, and an optional judge model recommends one. Run one real ticket on Sonnet 5.6 and Opus 5.6 before you change a team default.
 
 ## 5. The Contract Model: Why Assistants Become Reliable
 
@@ -243,11 +243,11 @@ For atomic edits and one-liners. Ideal model: Haiku 5.5 / fast tier.
 
 ### Safe (default)
 
-For daily feature work. Ideal model: Sonnet 5.5. The rhythm: **plan → you approve → implement one step → verify with tests**. Plan twice, code once.
+For daily feature work. Ideal model: Sonnet 5.6. The rhythm: **plan → you approve → implement one step → verify with tests**. Plan twice, code once.
 
 ### Forensics (legacy & infrastructure)
 
-For high-stakes areas — legacy modules, complex CDK stacks, IAM logic. Ideal model: Opus 5.5 with a higher thinking effort (set it from the model picker). The discovery prompt:
+For high-stakes areas — legacy modules, complex CDK stacks, IAM logic. Ideal model: Opus 5.6 (or 5.5) with a higher thinking effort (set it from the model picker). The discovery prompt:
 
 > "Before suggesting any changes, analyze this module: 1) **System map** — key responsibilities. 2) **Side effects** — does this touch S3, a database, or external APIs? 3) **Safe seams** — where is the safest place to inject new logic? 4) **Blast radius** — if this fails, what breaks downstream? Return a bulleted report before proposing code."
 
@@ -311,19 +311,19 @@ Avoid inline for multi-file logic or anything security-sensitive.
 
 **Watch the context window control.** As it fills, VS Code auto-compacts and your early instructions can get summarized away — run `/compact` on your own terms or start fresh.
 
-### What changed in October and November 2026
+### What changed in the last quarter of 2026
 
-VS Code ships weekly, so treat this as a dated snapshot (status as of 30 November 2026) and check your organization's policy before relying on anything marked preview or experimental.
+VS Code ships weekly, so treat this as a dated snapshot (status as of 30 December 2026) and check your organization's policy before relying on anything marked preview or experimental.
 
 | Feature | Status | What it means for you |
 | --- | --- | --- |
 | Copilot harness | Default for new sessions since 1.143 | One runtime for VS Code, Copilot CLI and the Copilot app. The Local harness is deprecated and goes in February 2027. |
 | Copilot Fusion | Generally available | Copilot picks the models and effort per task, and can have one model draft while another reviews. Each model it calls is billed at its own rate. High effort needs Pro+ or above; Max effort needs Max, Business or Enterprise. |
-| Compare Models | Preview | The same task on several models or harnesses, with an optional judge. Its Synthesize step starts a new session from the verdict; it doesn't merge code for you. |
+| Compare Models | On by default, Agents window only | The same task on several models or harnesses, with an optional judge. Its Synthesize step starts a new session from the verdict; it doesn't merge code for you. |
 | Assisted permissions | Generally available | An AI risk check lets clearly safe tool calls through and asks about the rest. Needs folder isolation, and your organization can restrict it. See section 13. |
 | Connectors | Preview | Slack, Notion and Microsoft Learn context without installing an MCP server. |
 | Customization Marketplace | Preview | Browse skills, MCP servers and plugins in one place. Admins can require or block named plugins. |
-| Computer use | Experimental | Agents operate desktop apps after you approve each one (`/computer on`). Keep it off on any machine with cloud credentials. |
+| Computer use | Experimental | Agents operate desktop apps after you approve each one (`/computer on`). Keep it off on any machine with cloud credentials. Cloud sessions can now do this in a remote sandbox instead (preview). |
 
 ## 10. The Agent Workflow, Step by Step
 

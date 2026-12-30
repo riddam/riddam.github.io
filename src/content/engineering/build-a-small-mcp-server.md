@@ -2,6 +2,7 @@
 title: "Build a Small MCP Server and Watch the Wire"
 description: "A hundred lines, two read-only tools, connected to a real editor with every message logged. Writing a tool description the model reads correctly, checking the server before you trust it, and why read-only over stdio is the sane default."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "mcp", "python"]
 cover: code
 coverVariant: 2
@@ -384,8 +385,9 @@ edited it in between.
 
 While that response is in front of you, the context cost. The whole `tools` array
 is **1,072 characters**, of which **389** are description text; tokenised with
-`Qwen/Qwen2.5-0.5B` that is **240 tokens**, charged on every turn for as long as
-the server is connected. The fourteen-tool filesystem server I measured in the
+`Qwen/Qwen2.5-0.5B` that is **240 tokens**, charged on every turn by a client
+that loads tools up front. (Claude Code now holds them back by default and sends
+only the names.) The fourteen-tool filesystem server I measured in the
 previous post cost 3,374 tokens on the same basis. Tool count is the lever.
 
 Now the calls. One succeeds, one is refused:
@@ -510,11 +512,11 @@ server does with the access it was given, and what to check before you install
 one, is the next post's subject and gets the room it deserves there.
 
 **Where Copilot differs.** The server above is unchanged; only the registration
-moves. GitHub's documentation puts MCP configuration for a repository in
-`.vscode/mcp.json`, shared with anyone who opens the project in VS Code, and
-personal servers in your `settings.json`, available in every workspace — and it
-advises configuring a given server in one place only, because duplicates
-conflict. You confirm you trust a server before it starts, and the tools are
+moves. VS Code's Copilot sessions read a repository's servers from
+`.mcp.json` at its root, shared with anyone who opens the project, and your
+personal ones from `~/.copilot/mcp-config.json`. The older `.vscode/mcp.json`
+belongs to the Local harness, which is removed in February 2027. Configure a given
+server in one place only, because duplicates conflict. You confirm you trust a server before it starts, and the tools are
 discovered the same way. The transferable parts are the ones in this post: a
 server is a program, the docstring is the interface, the transport decides who
 can reach it. The part that does not transfer is which file to edit, and that is
@@ -607,9 +609,9 @@ allowed.
 - [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp) — open
   this for the `claude mcp add` syntax, the three scopes and the `/mcp` command.
   It changes often; check it rather than trusting this paragraph in six months.
-- [Extending Copilot Chat with MCP](https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/extend-copilot-chat-with-mcp)
-  — open this for the `.vscode/mcp.json` and `settings.json` locations referenced
-  in section 07.
+- [VS Code's MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+  — open this for the `.mcp.json` and `~/.copilot/mcp-config.json` locations
+  referenced in section 07.
 - [MCP, explained without the spec](/engineering/mcp-explained-without-the-spec/)
   — open this first if any of client, host, server, resources or transports felt
   assumed rather than explained above.
@@ -621,7 +623,7 @@ and it closes several other gaps on the way. Once you have watched your own
 docstring come back as a `description` field, tool descriptions stop being
 documentation. Once you have seen `../../etc/passwd` arrive at your own function
 with nothing in between, you stop assuming the client is looking after you. Once
-you have counted the tokens two tools cost on every turn, the question of how
+you have counted the tokens two tools can cost on every turn, the question of how
 many servers to leave installed answers itself.
 
 None of that is advanced. It is the difference between reading about a mechanism

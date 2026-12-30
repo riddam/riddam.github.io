@@ -2,6 +2,7 @@
 title: "How a Skill Gets Found and Loaded"
 description: "A skill is a folder, not a prompt, and its name and description together are the only thing deciding whether it ever runs. Why loading on demand is a context decision rather than tidiness, and what happens when two skills describe themselves the same way."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "skills", "claude-code"]
 cover: assist
 coverVariant: 2
@@ -592,13 +593,13 @@ that never fire. The transcript grep is in
 
 **Where Copilot differs.** The convergence is nearly complete: its
 [agent skills](https://code.visualstudio.com/docs/agent-customization/agent-skills)
-load from `.claude/skills/` and `~/.claude/skills/` as well as its own
+load from a repository's `.claude/skills/` as well as its own
 directories, and the file is the same `SKILL.md` with a `name` and a
 `description`. Its description cap is 1,024 characters rather than 1,536, so a
 skill written for one tool can be truncated differently by the other. And its
-documentation is blunt about the guarantee: "Discovery makes skills available to
-the model but does not guarantee that it invokes a skill for every relevant
-prompt." That is the honest version of everything in section 03.
+documentation is blunt about the guarantee: "Discovery and installation
+make a skill available; they don't guarantee that the agent selects it for every
+relevant request." That is the honest version of everything in section 03.
 
 ## 08 — Going deeper: a skill is somebody else's code
 

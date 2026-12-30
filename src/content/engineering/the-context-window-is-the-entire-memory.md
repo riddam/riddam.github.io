@@ -2,6 +2,7 @@
 title: "The Context Window Is the Entire Memory"
 description: "A model remembers nothing between turns — your whole conversation is resent every single time. Why that makes a long session slow and expensive, what 'it forgot' really means, and what actually falls out of the window, measured on a real conversation."
 pubDate: 2026-10-17
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "model-internals", "context-engineering", "ai-assisted-coding"]
 cover: pyramid
 coverVariant: 2
@@ -174,7 +175,8 @@ of every [tool](/engineering/the-ai-vocabulary/#tool) the
 [harness](/engineering/the-ai-vocabulary/#harness) offers, and whatever
 instruction files the project loads. A single [MCP
 server](/engineering/the-ai-vocabulary/#mcp-server) can spend three and a half
-thousand tokens describing its tools, every turn, whether you use it or not.
+thousand tokens describing its tools, every turn, whether you use it or not, in a
+tool that loads them all up front.
 Your real turn 1 starts somewhere in the thousands, and everything below
 compounds from there rather than from 65.
 

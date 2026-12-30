@@ -2,6 +2,7 @@
 title: "Multi-Cloud, Done Deliberately: Strategy, and Choosing Between Terraform and Pulumi"
 description: "When multi-cloud is worth it (and when it isn't), and how to pick the tool that automates it — a practitioner's take on Terraform, OpenTofu, and Pulumi in 2026."
 pubDate: 2026-07-17
+updatedDate: 2026-12-30
 tags: ["multi-cloud", "terraform", "pulumi", "infrastructure-as-code"]
 cover: scales
 draft: false
@@ -68,7 +69,7 @@ Two years on, the fork has genuinely **diverged** — this is the part people mi
 | | Terraform (BUSL, IBM/HashiCorp) | OpenTofu (MPL-2.0, CNCF) |
 |---|---|---|
 | License | Business Source License — source-available, restricted | MPL-2.0, fully open source |
-| Leads on | Enterprise platform: HCP Terraform, Stacks, Sentinel policy, the provider registry, Infragraph | Open-source CLI features: **native state encryption**, provider `for_each`, `-exclude`, early variable evaluation, OCI registries |
+| Leads on | Enterprise platform: HCP Terraform, Stacks, Sentinel policy, the provider registry, Infragraph | Open-source CLI features: **native state encryption**, provider `for_each`, `-exclude`, OCI registries |
 | Governance | Vendor-controlled | Community / foundation |
 | Best when | You want the managed enterprise platform and don't mind the license | You want open governance, no license risk, and state encryption in the CLI |
 
@@ -87,7 +88,7 @@ What that buys you:
 - **Testability** — you can unit-test infrastructure with the frameworks you already use (pytest, Jest, Go's testing), mock provider calls, and run integration tests.
 - **Embedding IaC in software** — the **Automation API** lets you drive Pulumi programmatically, which is why it's a strong fit for building an internal developer platform.
 - **Secrets and config** — **Pulumi ESC** (Environments, Secrets, Configuration), GA since 2024, centralizes secrets across AWS Secrets Manager, Vault, Azure Key Vault, GCP Secret Manager, and more, with logged access.
-- **A hedge on the HCL question** — as of January 2026 Pulumi added **native HCL support via a Terraform bridge**, so it can interpret existing HCL. That lowers the switching cost if you're coming from Terraform.
+- **A hedge on the HCL question** — HCL is now a [**supported Pulumi language**](https://www.pulumi.com/docs/iac/languages-sdks/hcl/), so it can run existing HCL. That lowers the switching cost if you're coming from Terraform.
 
 The trade-off: general-purpose languages give you power *and* enough rope to build genuinely over-engineered infrastructure. HCL's constraints are sometimes a feature — they keep configuration boring and legible. Pulumi shines when your team is application-developer-heavy or you're building a platform; it can feel like overkill for a small, stable estate a couple of HCL modules would cover.
 
@@ -108,10 +109,10 @@ A head-to-head, condensed:
 
 | Dimension | Terraform / OpenTofu | Pulumi |
 |---|---|---|
-| Language | HCL (declarative DSL) | TypeScript / Python / Go / C# / Java / YAML |
+| Language | HCL (declarative DSL) | TypeScript / Python / Go / C# / Java / YAML / HCL |
 | License | BUSL (Terraform) · MPL-2.0 (OpenTofu) | Apache-2.0 |
 | Provider ecosystem | Largest in the industry | Broad (bridges Terraform providers) |
-| Testing | Limited (plan checks, terratest) | Native unit/integration testing |
+| Testing | Built-in `test` command with mocks, plus terratest | Native unit/integration testing |
 | Secrets | Vault / cloud stores; OpenTofu adds state encryption | ESC + per-value state encryption by default |
 | Best fit | Ops/platform teams standardizing on config | App-dev teams, platform engineering, IDPs |
 

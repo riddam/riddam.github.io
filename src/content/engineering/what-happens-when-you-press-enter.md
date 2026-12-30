@@ -2,6 +2,7 @@
 title: "What Actually Happens When You Press Enter"
 description: "An AI coding tool is a loop around a model that can only produce text. What gets assembled and sent, what comes back, who runs the tools, and why the whole thing goes round again — shown in about forty lines of code you can run yourself, against a real repository."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "claude-code", "ai-assisted-coding"]
 cover: bootstrap
 coverVariant: 2
@@ -390,8 +391,8 @@ harness choosing how to show you.
 Two things the real tools add that my forty lines do not, and both matter. The
 loop runs many more times — a real task is often twenty or thirty round trips,
 not two. And the tool list is much longer: read, write, edit, search, run a
-command, plus everything your MCP servers contribute, each with a description
-sitting in the context from the first turn.
+command, plus everything your MCP servers contribute, each with at least
+its name sitting in the context from the first turn.
 
 The step-count difference is worth dwelling on, because it is where cost and
 risk both live. Twenty round trips is twenty assemblies, twenty passes, twenty
@@ -401,7 +402,7 @@ why "approve everything once" feels so appealing after the fourth prompt, and
 why that feeling is the thing permission modes exist to manage.
 
 GitHub Copilot's agent mode is the same loop with different names and a
-different settings screen. So is Cursor. The differences that matter between
+different settings screen. So is Grok Build, which you may know as Cursor. The differences that matter between
 these products are almost entirely in the right-hand box — what goes into the
 assembly step, what the permission check does, how long the loop is allowed to
 run — and almost never in the model box.

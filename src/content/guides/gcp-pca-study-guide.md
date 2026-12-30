@@ -2,7 +2,7 @@
 title: "GCP Professional Cloud Architect — 2026 Blueprint"
 description: "A last-minute review guide for the Google Cloud Professional Cloud Architect exam covering the format, all six domains, service trade-offs, scenario triggers, HA/DR, cost optimization, and the new 2026 AI focus."
 pubDate: 2026-06-20
-updatedDate: 2026-09-27
+updatedDate: 2026-12-30
 tags: ["gcp", "cloud-architect", "certification", "study-guide"]
 cover: cloud
 ---
@@ -111,7 +111,7 @@ This is more than a rename: Google has stated that Vertex AI services and roadma
 
 | Layer | Components |
 |---|---|
-| Assist & agents (business value) | Gemini Cloud Assist · Agent Builder (now part of Agent Platform) / Agent Studio (formerly Vertex AI Studio) · Gemini Enterprise app (AI Agents, NotebookLM) · Gemini Code Assist |
+| Assist & agents (business value) | Gemini Cloud Assist · Agent Builder (now part of Agent Platform) / Agent Studio (formerly Vertex AI Studio) · Gemini Enterprise app (AI Agents, NotebookLM) · Gemini Code Assist (closed to new subscribers since October 2026) |
 | Agent operations (new with the platform) | Agent-to-agent orchestration · Agent Registry · Agent Identity · Agent Gateway · Agent Observability |
 | Models & APIs (build with) | Gemini LLMs · Model Garden (200+ models) · Search · Conversation · Vision · Image · Video · Audio (Speech) |
 | MLOps (operate) | Agent Platform Pipelines (Vertex Pipelines) · Feature Store · Model Registry · Endpoints / serving |
@@ -124,8 +124,8 @@ This is more than a rename: Google has stated that Vertex AI services and roadma
 |---|---|---|
 | Gemini Enterprise Agent Platform (Vertex AI) | Any custom-model training, tuning, deployment, or end-to-end MLOps | SageMaker |
 | Model Garden | Pick from 200+ first/third-party models (Gemini, Llama, etc.) without building from scratch | Bedrock catalog |
-| Agent Builder (now part of Agent Platform: Agent Studio, ADK and Agent Runtime, formerly Vertex AI Agent Engine; search apps are now Agent Search, formerly Vertex AI Search) | Build RAG / search / conversational agents grounded on your data, low-code | Bedrock Agents |
-| Gemini Cloud Assist | AI help *designing, deploying & troubleshooting* the architecture itself (in-console) | Amazon Q Developer |
+| Agent Builder (now part of Agent Platform: Agent Studio, ADK and Agent Runtime, formerly Vertex AI Agent Engine; search apps are now Agent Search, formerly Vertex AI Search) | Build RAG / search / conversational agents grounded on your data, low-code | Bedrock AgentCore |
+| Gemini Cloud Assist | AI help *designing, deploying & troubleshooting* the architecture itself (in-console) | AWS assistant (formerly Amazon Q Developer in the console) |
 | AI Hypercomputer | Large-scale training/serving; integrates GPUs & TPUs, optimized consumption models | EC2 UltraClusters |
 | Prebuilt AI APIs | Off-the-shelf Vision, Speech-to-Text, Text-to-Speech, Translation, Document AI | Rekognition / Transcribe |
 | CX Agent Studio (Dialogflow CX / Conversational Agents) | Build virtual agents / contact-center bots (voice & chat), in Gemini Enterprise for Customer Experience | Lex / Connect |
@@ -245,7 +245,7 @@ The single most-tested topic — know the decision rule cold.
 | Cloud NAT | Egress for private instances | NAT Gateway |
 | Network Connectivity Center | Hub-and-spoke transit — connects many VPCs/sites (works around peering's non-transitivity) | Transit Gateway |
 | Cloud DNS | Managed DNS — public & private zones, split-horizon | Route 53 |
-| Cloud Service Mesh (Traffic Director) | Managed service-to-service traffic, mTLS, canary routing (Istio/Envoy) | App Mesh |
+| Cloud Service Mesh (Traffic Director) | Managed service-to-service traffic, mTLS, canary routing (Istio/Envoy) | ECS Service Connect (App Mesh shut down in September 2026) |
 | Cloud IDS | Managed intrusion detection (inspects traffic for threats) | GuardDuty (network) |
 
 ### GCP vs AWS — the key mental model
@@ -379,21 +379,21 @@ All under **Google Cloud Observability (Stackdriver)**.
 | Cloud Scheduler | Managed cron for jobs/HTTP/Pub-Sub | EventBridge Scheduler |
 | Cloud Tasks | Async task queue with rate/retry control | SQS (task-style) |
 
-> **Scenario triggers:** Pipeline chain: **Cloud Build → Artifact Registry → Cloud Deploy**. "Trigger a service from a GCS/Audit event" → **Eventarc**. "Coordinate multi-step API calls" → **Workflows**. "Run on a schedule" → **Cloud Scheduler**. "Rate-limited async work queue" → **Cloud Tasks**. Note **Cloud Composer** (Airflow) is for heavy data pipelines; Workflows is lighter service orchestration.
+> **Scenario triggers:** Pipeline chain: **Cloud Build → Artifact Registry → Cloud Deploy**. "Trigger a service from a GCS/Audit event" → **Eventarc**. "Coordinate multi-step API calls" → **Workflows**. "Run on a schedule" → **Cloud Scheduler**. "Rate-limited async work queue" → **Cloud Tasks**. Note **Managed Service for Apache Airflow** (formerly Cloud Composer) is for heavy data pipelines; Workflows is lighter service orchestration.
 
 ## 11 — Data & Analytics
 
 | Service | Function | AWS |
 |---|---|---|
 | Pub/Sub | Global async messaging — entry point for streaming pipelines | SNS+SQS / Kinesis |
-| Dataflow | Managed Apache Beam — unified stream + batch ETL | Kinesis Data Analytics |
+| Dataflow | Managed Apache Beam — unified stream + batch ETL | Managed Service for Apache Flink (formerly Kinesis Data Analytics) |
 | Managed Service for Apache Spark — clusters (Dataproc) | Managed Spark/Hadoop clusters — migrate existing jobs | EMR |
 | Managed Service for Apache Spark — serverless | Serverless Spark batches and sessions | EMR Serverless |
 | BigQuery | Serverless warehouse + BQML + BI Engine | Redshift |
-| Cloud Composer | Managed Apache Airflow orchestration | MWAA |
+| Managed Service for Apache Airflow (formerly Cloud Composer) | Managed Apache Airflow orchestration | MWAA |
 | Cloud Data Fusion | Visual, code-free ETL/ELT | Glue (visual) |
 | Knowledge Catalog (Dataplex) | Governance, lakehouse, catalog | Lake Formation |
-| Looker / Looker Studio | Governed BI & visualization on BigQuery | QuickSight |
+| Looker / Data Studio (formerly Looker Studio) | Governed BI & visualization on BigQuery | QuickSight |
 | Datastream | Serverless change-data-capture (CDC) — replicate DB changes into BigQuery/GCS | DMS (CDC) |
 | Cloud Healthcare API | Managed FHIR/HL7v2/DICOM store — the EHR-case ingestion/interop layer | HealthLake |
 

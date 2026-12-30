@@ -2,6 +2,7 @@
 title: "The Portability Contract: Running the Same AI Stack Anywhere"
 description: "What you actually depend on if an AI platform has to run on two clouds and in your own datacenter — the eight rules, what portability costs, and why the gateway comes first and Kubernetes second."
 pubDate: 2026-08-08
+updatedDate: 2026-12-30
 tags: ["ai-platform", "kubernetes", "portability", "cloud-infrastructure"]
 cover: cloud
 coverVariant: 2
@@ -215,7 +216,7 @@ If the workload is throughput rather than conversation, the answers change again
 | [pgvector](https://github.com/pgvector/pgvector) | Vectors in the database you already run |
 | [CloudNativePG](https://cloudnative-pg.io/documentation/current/) | Postgres on Kubernetes |
 | [pgBackRest](https://pgbackrest.org/) | The backup path section 06 makes load-bearing |
-| [MinIO](https://min.io/docs/minio/kubernetes/upstream/index.html) | S3-compatible storage on-premises (rule 3) |
+| [MinIO](https://github.com/minio/minio) | S3-compatible storage on-premises (rule 3). The open-source repository was archived in April 2026; [AIStor](https://www.min.io/product/aistor) is the vendor's successor |
 | [External Secrets Operator](https://external-secrets.io/latest/) | Secrets from a vault, never from Git |
 | [Kyverno](https://kyverno.io/docs/) and [cosign](https://docs.sigstore.dev/cosign/signing/overview/) | Signature verification at admission |
 | [NVIDIA GPU Operator](https://github.com/NVIDIA/gpu-operator) | GPU enablement, identically everywhere |

@@ -2,6 +2,7 @@
 title: "Document Extraction at Scale: When the Workload Isn't Chat"
 description: "What changes when AI work is throughput rather than conversation — the parser is the swappable seam instead of the model, queues replace serving, and residency gets enforced by queue topology rather than application code."
 pubDate: 2026-08-22
+updatedDate: 2026-12-30
 tags: ["document-extraction", "ai-platform", "kubernetes", "postgres"]
 cover: pipeline
 coverVariant: 2
@@ -78,9 +79,9 @@ Licensing belongs in this table as a first-class column, not a footnote, because
 | Text layer via [PyMuPDF](https://github.com/pymupdf/PyMuPDF) | [AGPL, commercial option](https://pymupdf.readthedocs.io/en/latest/about.html) | CPU, milliseconds per page | Born-digital PDFs, frequently the majority of an enterprise corpus | The licence. [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) is the permissive alternative for the same job |
 | [Docling](https://github.com/docling-project/docling) | [MIT](https://github.com/docling-project/docling/blob/main/LICENSE) | **CPU or GPU** | The default. Structured output, and formats beyond PDF | Absent from public accuracy leaderboards — benchmark it yourself |
 | Vision-model OCR ([olmOCR](https://github.com/allenai/olmocr) and peers) | Mostly permissive, verify per model | GPU | Scans, handwriting, stamps, poor-quality images | VRAM per worker is what sizes your concurrency |
-| [Marker](https://github.com/datalab-to/marker) | [GPL-3.0 code plus restricted model weights](https://github.com/datalab-to/marker/blob/master/LICENSE) | GPU | Raw speed | Read the weight licence before it enters the build. This one has caught out a lot of teams |
-| [MinerU](https://github.com/opendatalab/MinerU) | AGPL | GPU | CJK, dense academic layouts, formulas | Its structural output suits document conversion better than field extraction |
-| [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview), [Google Document AI](https://cloud.google.com/document-ai/docs) | Commercial | Cloud only | Structured forms, prebuilt invoice and receipt models | **Cannot run on-premises.** Non-sensitive document classes only |
+| [Marker](https://github.com/datalab-to/marker) | [Apache 2.0 code plus restricted model weights](https://github.com/datalab-to/marker/blob/master/LICENSE) | GPU | Raw speed | Read the weight licence before it enters the build. This one has caught out a lot of teams |
+| [MinerU](https://github.com/opendatalab/MinerU) | Its own licence: Apache 2.0 plus extra conditions | GPU | CJK, dense academic layouts, formulas | Its structural output suits document conversion better than field extraction |
+| [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview), [Google Document AI](https://cloud.google.com/document-ai/docs) | Commercial | Cloud; Azure also offers offline containers | Structured forms, prebuilt invoice and receipt models | **Plan for cloud only.** Azure's [disconnected containers](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/containers/disconnected) do run on-premises, but need an approved request and a commitment plan. Without one, non-sensitive document classes only |
 
 Read the licences at those links rather than trusting any summary, including this one. Two in particular are worth a lawyer's five minutes before they are load-bearing: the AGPL text-layer path, which is the single most commonly missed licence in this stack precisely because it looks like a utility, and the restricted-weight parser, where the code licence and the weight licence say different things.
 
@@ -140,7 +141,7 @@ One environment variable is the entire difference between the three environments
 
 ## 06 — Postgres as the Queue
 
-Postgres already runs in every environment, which makes it the only queue that is portable by default. Pub/Sub and Service Bus are not portable; Kafka or NATS is infrastructure this workload does not yet need. Use [pgmq](https://github.com/tembo-io/pgmq), or plain [`SELECT ... FOR UPDATE SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html) if you would rather not add an extension:
+Postgres already runs in every environment, which makes it the only queue that is portable by default. Pub/Sub and Service Bus are not portable; Kafka or NATS is infrastructure this workload does not yet need. Use [pgmq](https://github.com/pgmq/pgmq), or plain [`SELECT ... FOR UPDATE SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html) if you would rather not add an extension:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pgmq;
@@ -220,9 +221,9 @@ Ninety percent of the chart is shared. Here is the ten percent that isn't:
 | Postgres | Cloud SQL with the auth proxy sidecar | Flexible Server with a private endpoint | [CloudNativePG](https://cloudnative-pg.io/documentation/current/) |
 | GPU nodes | Accelerator nodeSelector, driver DaemonSet | GPU taint, device plugin | [NVIDIA GPU Operator](https://github.com/NVIDIA/gpu-operator) |
 | StorageClass | Premium block, Filestore for RWX | Premium CSI, Azure Files for RWX | Ceph block and CephFS |
-| Ingress | GKE Gateway or ingress-nginx | AGIC or [ingress-nginx](https://kubernetes.github.io/ingress-nginx/) | ingress-nginx |
+| Ingress | GKE Gateway or a shared [Gateway API controller](https://gateway-api.sigs.k8s.io/implementations/) | Azure's own gateway or the shared controller | The shared controller |
 
-**Use ingress-nginx and the GPU Operator on all three rather than each cloud's native option.** Slightly less integrated, dramatically less divergence to maintain — and divergence is the thing that actually costs you, because it multiplies by the number of sites and shows up as a per-site bug rather than a shared one.
+**Use one Gateway API controller and the GPU Operator on all three rather than each cloud's native option.** (This post originally said ingress-nginx. That project was archived in March 2026 and gets no more security fixes, so don't start on it now.) Slightly less integrated, dramatically less divergence to maintain — and divergence is the thing that actually costs you, because it multiplies by the number of sites and shows up as a per-site bug rather than a shared one.
 
 The discipline that keeps this honest: everything above lives in a per-environment values file, and **if a difference cannot be expressed as a value, it goes into a per-cloud infrastructure module output rather than a chart conditional.** The moment the chart starts branching on which cloud it is running in, it stops being one chart.
 
@@ -265,17 +266,17 @@ That last exit criterion is the one that determines whether any of this was wort
 | [Marker](https://github.com/datalab-to/marker) | Fast, with [a code and weight licence](https://github.com/datalab-to/marker/blob/master/LICENSE) to read first |
 | [MinerU](https://github.com/opendatalab/MinerU) | CJK and dense academic layouts |
 | [olmOCR](https://github.com/allenai/olmocr) | Open vision-model OCR for degraded scans |
-| [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview) | Prebuilt form models, cloud only |
+| [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview) | Prebuilt form models: cloud, or offline containers with approval |
 | [Google Document AI](https://cloud.google.com/document-ai/docs) | The same, on the other cloud |
 | [fsspec](https://filesystem-spec.readthedocs.io/en/latest/) | One storage API over three backends (section 05) |
-| [pgmq](https://github.com/tembo-io/pgmq) | The queue, inside Postgres |
+| [pgmq](https://github.com/pgmq/pgmq) | The queue, inside Postgres |
 | [`FOR UPDATE SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html) | The queue without an extension |
 | [KEDA](https://keda.sh/docs/latest/) and its [Postgres scaler](https://keda.sh/docs/latest/scalers/postgresql/) | Queue-driven autoscaling, identically everywhere |
 | [NVIDIA GPU Operator](https://github.com/NVIDIA/gpu-operator) | GPU enablement on all three sites |
 | [CloudNativePG](https://cloudnative-pg.io/documentation/current/) | Postgres on Kubernetes on-premises |
-| [MinIO](https://min.io/docs/minio/kubernetes/upstream/index.html) | On-premises object storage |
+| [MinIO](https://github.com/minio/minio) | On-premises object storage. The open-source repository was archived in April 2026; [AIStor](https://www.min.io/product/aistor) is the vendor's successor |
 | [External Secrets Operator](https://external-secrets.io/latest/) | Credentials from a vault, not from code |
-| [ingress-nginx](https://kubernetes.github.io/ingress-nginx/) | One ingress across all three environments |
+| [Gateway API implementations](https://gateway-api.sigs.k8s.io/implementations/) | Pick one ingress controller for all three environments |
 | [RKE2](https://docs.rke2.io/) | A conservative Kubernetes distribution for the on-premises site |
 
 And the neighbouring posts here:

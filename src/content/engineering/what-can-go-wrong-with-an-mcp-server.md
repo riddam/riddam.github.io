@@ -2,6 +2,7 @@
 title: "What Can Go Wrong With an MCP Server"
 description: "The protocol says plainly that it cannot enforce security at its own level — so the host must. The attack classes the specification names, in plain words, and a short list of what to actually check before you install somebody else's server."
 pubDate: 2026-10-24
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "mcp", "security"]
 cover: gate
 coverVariant: 3
@@ -127,7 +128,7 @@ Every protection you have comes from the host, the server, or your configuration
 of both — and the weakest of those three decides your outcome.
 
 On revisions: the current one is `2026-07-28`, which is what I quote throughout.
-The older `2025-11-25` is still what implementations negotiate on the wire, and
+The older `2025-11-25` is still what many implementations negotiate on the wire, and
 one section below moved between the two; I say so where it applies.
 
 ## 04 — The confused deputy
@@ -353,8 +354,8 @@ file deployed to a system path takes exclusive control — only the servers it
 defines load, and `claude mcp add` refuses. Softer patterns filter what users
 configure, with `allowedMcpServers` and `deniedMcpServers`. One trap there is
 flagged as a warning: matching by `serverName` "is not a security control",
-because the name is a label the user chose — "a user can call any server
-`github`". Match on `serverCommand` or `serverUrl`.
+because the name is a label the user chose — "a user can name any
+server `github`". Match on `serverCommand` or `serverUrl`.
 
 What the host does with a server *after* it loads — permission modes, sandboxes,
 where a hook can intervene — is the next post, and it is where the other half of

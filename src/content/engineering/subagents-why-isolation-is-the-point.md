@@ -2,7 +2,7 @@
 title: "Subagents: Why Isolation Is the Point"
 description: "A subagent is a fresh context with a narrow brief, and that — not parallelism — is the reason to use one. What it can and cannot see, when fanning out saves a long session, and when it just pays to read the same files four times."
 pubDate: 2026-10-24
-updatedDate: 2026-11-30
+updatedDate: 2026-12-30
 tags: ["ai-foundations", "harness-engineering", "subagents", "claude-code"]
 cover: agent
 coverVariant: 3
@@ -255,9 +255,8 @@ The second arrow is narrower than the first, and this is where people lose
 things.
 
 Only the report returns. Not the reasoning, not the dead ends, not the file the
-child read and dismissed. Claude Code's documentation puts it plainly: "only the
-top-level subagent's summary returns to you and the intermediate output stays
-out of your main conversation". That is the design working. It is also why the
+child read and dismissed. Claude Code's documentation puts it plainly: "the
+subagent does that work in its own context and returns only the summary." That is the design working. It is also why the
 interesting aside you noticed in a report cannot be followed up by asking the
 parent — the parent never had it.
 
@@ -484,9 +483,9 @@ file arithmetic rather than instrumentation.
 Three details change how you use it. **Foreground or background:** a foreground
 child blocks the parent until it finishes, a background one does not, and
 section 06 showed how easy it is to think you are fanning out while actually
-queueing. **Concurrency has a ceiling:** the documentation gives a default of
-twenty running subagents per session, raised with
-`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, with no limit on the total over a
+queueing. **Concurrency has a ceiling:** the documentation gives a default of 64
+running subagents per session, or 32 on a machine with 4 GB of memory or less,
+changed with `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, with no limit on the total over a
 session. **A fork is the exception to everything above:** the documentation
 describes it as inheriting the parent conversation instead of starting fresh,
 sharing its prompt cache, and therefore costing less for work that needs the
@@ -509,12 +508,13 @@ requires a new invocation with the relevant context", where Claude Code lets you
 resume one that has already finished. If you are used to clarifying a report by
 asking the child, that habit does not port.
 
-One caveat, as of November 2026. Those statements are about the Local harness,
+One caveat, as of December 2026. Those statements are about the Local harness,
 which VS Code has deprecated and removes in February 2027; new sessions have run
-on the Copilot harness since version 1.143. For that harness the page only says
-it delegates through its own `task` tool, and nothing yet about history or
-follow-ups. Until it does, assume the stateless behaviour and write the brief so
-it does not need a follow-up — which is the next section.
+on the Copilot harness since version 1.143. For that harness the page says
+it delegates through its own `task` tool, that you can read a subagent's chat but
+not type into it, and that follow-ups go through the main conversation. The
+advice comes out the same: write the brief so it does not need a follow-up —
+which is the next section.
 
 ## 09 — Going deeper: writing a brief that does not need a follow-up
 

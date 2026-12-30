@@ -2,6 +2,7 @@
 title: "Connecting Cloud and On-Premises Without Firewall Tickets"
 description: "Hybrid AI platforms fail at the network boundary, not the model layer — outbound-only architecture, CIDR planning, choosing between Cilium Cluster Mesh, Istio and no mesh at all, and portable identity across the edge."
 pubDate: 2026-08-15
+updatedDate: 2026-12-30
 tags: ["hybrid-cloud", "kubernetes", "networking", "on-premises"]
 cover: network
 coverVariant: 2
@@ -91,7 +92,7 @@ With CIDRs settled, you need packets to flow. Four options, in order of increasi
 
 A WireGuard-based overlay is the right starting point by a wide margin, and it is the option that matches section 01: outbound-initiated, NAT-traversing, no firewall exception to request. Most hybrid platforms never need anything more.
 
-Two numbers get quoted at you during this decision and both deserve care. IPsec throughput is documented **per tunnel** — AWS, for one, [publishes a ceiling of around 1.25 Gbps for a single site-to-site VPN tunnel](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html) — so the useful part is the unit rather than the figure: aggregate throughput means running multiple tunnels with ECMP, which is a design decision, not a tuning knob. Dedicated interconnect runs from 1 Gbps up to 100 Gbps depending on provider and port type; check the provider you are actually buying from ([AWS](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html), [Azure](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction), [Google Cloud](https://cloud.google.com/network-connectivity/docs/interconnect)) rather than trusting a universal range.
+Two numbers get quoted at you during this decision and both deserve care. IPsec throughput is documented **per tunnel** — AWS, for one, [publishes a ceiling of around 1.25 Gbps for a standard site-to-site VPN tunnel, and 5 Gbps for its large-bandwidth option](https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html) — so the useful part is the unit rather than the figure: aggregate throughput means running multiple tunnels with ECMP, which is a design decision, not a tuning knob. Dedicated interconnect runs from 1 Gbps up to 400 Gbps depending on provider and port type; check the provider you are actually buying from ([AWS](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html), [Azure](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction), [Google Cloud](https://cloud.google.com/network-connectivity/docs/interconnect)) rather than trusting a universal range.
 
 ## 05 — Cross-Cluster Service Discovery
 
@@ -172,8 +173,8 @@ done < images.txt
 # 2. Bundle chart, weights and checksums, then sign the manifest
 helm pull oci://registry.corp/charts/ai-platform --version 1.4.0 -d bundle/
 mc mirror s3/models bundle/models/
-sha256sum -r bundle/**/* > bundle/MANIFEST.sha256
-cosign sign-blob bundle/MANIFEST.sha256 --output-signature bundle/MANIFEST.sig
+find bundle -type f ! -name 'MANIFEST*' -exec sha256sum {} + > bundle/MANIFEST.sha256
+cosign sign-blob bundle/MANIFEST.sha256 --bundle bundle/MANIFEST.sigstore.json
 ```
 
 On the far side, load the archives into the internal registry and install with a registry override, so the only delta between an air-gapped install and a connected one is a single value.
@@ -204,7 +205,7 @@ Everything this post referenced, and nothing it did not:
 | [Cilium Cluster Mesh](https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/) | Cross-cluster discovery, greenfield default |
 | [Istio multi-cluster](https://istio.io/latest/docs/setup/install/multicluster/) | East-west gateway and shared trust |
 | [Submariner](https://submariner.io/getting-started/) | CNI-agnostic cross-cluster connectivity |
-| [ingress-nginx](https://kubernetes.github.io/ingress-nginx/) | The "no mesh at all" path |
+| [Gateway API implementations](https://gateway-api.sigs.k8s.io/implementations/) | The "no mesh at all" path (ingress-nginx was archived in March 2026) |
 | [SPIFFE](https://spiffe.io/docs/latest/spiffe-about/overview/) | Portable workload identity |
 | [SPIRE](https://spiffe.io/docs/latest/spire-about/) | The implementation, with trust-domain federation |
 | [Argo CD](https://argo-cd.readthedocs.io/en/stable/) | Config channel, pulling from Git |
@@ -212,7 +213,7 @@ Everything this post referenced, and nothing it did not:
 | [Harbor](https://goharbor.io/docs/) | In-datacenter registry mirror |
 | [Zot](https://github.com/project-zot/zot) | Lighter OCI registry, for small sites |
 | [Skopeo](https://github.com/containers/skopeo) | Copies images into an air-gap bundle |
-| [MinIO `mc mirror`](https://min.io/docs/minio/linux/reference/minio-mc/mc-mirror.html) | Syncs model weights outbound |
+| [MinIO `mc mirror`](https://min.io/docs/minio/linux/reference/minio-mc/mc-mirror.html) | Syncs model weights outbound (MinIO's open-source repositories were archived in 2026; [AIStor](https://www.min.io/product/aistor) is the vendor's successor) |
 | [Sigstore cosign](https://docs.sigstore.dev/cosign/signing/overview/) | Signs the bundle manifest |
 
 And the neighbouring posts here:

@@ -2,7 +2,7 @@
 title: "Claude Code Plugins: What I Actually Use, and What a Plugin Even Is"
 description: "I checked which Claude Code plugins I actually reach for, and found one I was certain I used and never had. What a plugin really is, the integrations that let me find developer-experience gaps instead of guessing at them, why an idle plugin is usually a role mismatch rather than a bad one, and where to start."
 pubDate: 2026-10-06
-updatedDate: 2026-10-12
+updatedDate: 2026-12-30
 tags: ["claude-code", "ai-assisted-coding", "developer-productivity", "plugins"]
 cover: agent
 coverVariant: 2
@@ -113,7 +113,7 @@ documentation, pricing and infrastructure-as-code validation. It replaced
 tab-switching to the AWS docs and guessing at what something would cost, which
 are two of the slowest parts of infrastructure work. The cost is the clearest
 example of the context tax in my whole setup: three servers' worth of tool
-definitions sit in every session I open, whether or not I touch AWS that day.
+names sit in every session I open, whether or not I touch AWS that day.
 
 If "MCP server" is a phrase you have been nodding along to,
 [MCP, explained without the spec](/engineering/mcp-explained-without-the-spec/)
@@ -126,7 +126,7 @@ occasionally: the thing it removes is the context switch out of the codebase and
 into a browser tab in the middle of working out why something is behaving oddly.
 Asking about an error rate where I am already reading the code that produces it
 is a genuinely different experience from going and looking it up. Same cost as
-any MCP plugin — tool definitions in every session — and the same discipline
+any MCP plugin — tool names in every session — and the same discipline
 applies: it is for reading production, not changing it.
 
 **frontend-design.** Fires when I am building UI, and the output stops looking
@@ -227,7 +227,7 @@ in this post I would least want taken away.
 
 The practical version: **check whether you already have the connector before you
 install the plugin.** They overlap, you only need one, and running both gives you
-two sets of tool definitions in your context doing the same job. This is the same
+two sets of tools in your context doing the same job. This is the same
 confusion as the `code-review` story above, pointed in the other direction.
 
 ## The ones I don't
@@ -352,9 +352,10 @@ just resident.
 Three costs, in the order you will meet them.
 
 **Context.** Every installed plugin's skill descriptions, and every connected MCP
-server's full tool definitions, are in your prompt before you type a character.
-Skills are cheap — a name and a line. MCP servers are not: a server exposes its
-whole tool list with names, descriptions and parameter schemas. My own largest
+server's tool names and instructions, are in your prompt before you type a
+character. Skills are cheap — a name and a line. MCP servers cost more: a name for
+every tool, plus the full description and parameters of each one the model goes on
+to use. My own largest
 bill is `deploy-on-aws`, which is three servers, and I pay it on days I never
 touch AWS. That is a trade I have decided to make; the point is that it is a
 trade and most people have never priced it.

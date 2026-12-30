@@ -2,6 +2,7 @@
 title: "What's Actually New in Python 3.13 and 3.14"
 description: "A plain-language tour of the two most consequential Python releases in years — free-threading, JIT compilation, subinterpreters, t-strings, deferred annotations, and what to do about them."
 pubDate: 2026-01-10
+updatedDate: 2026-12-30
 tags: ["python", "python-3-14", "free-threading", "release-notes"]
 cover: code
 ---
@@ -18,7 +19,7 @@ This post is a plain-language tour of what changed and what it means in practice
 4. 3.14 makes **type annotations lazy** (deferred evaluation), improving startup time and killing a whole class of annotation workarounds.
 5. **Subinterpreters** — multiple isolated Python interpreters in one process — are now usable from Python code, giving you another concurrency option.
 6. **Template strings (t-strings)** in 3.14 make dynamic content — HTML, SQL — safer to build than f-strings.
-7. The **incremental garbage collector** shipped in 3.14.0 to reduce pause times in large, long-running applications — but it was **reverted in 3.14.5 (June 2026)** back to the 3.13-style generational GC after memory-pressure regressions, with possible reintroduction in a later release. (Accurate at publication; corrected since.)
+7. The **incremental garbage collector** shipped in 3.14.0 to reduce pause times in large, long-running applications — but it was **reverted in 3.14.5 (May 2026)** back to the 3.13-style generational GC after memory-pressure regressions, with possible reintroduction in a later release. (Accurate at publication; corrected since.)
 8. **Zstandard (zstd) compression** is now in the standard library — faster and tighter than gzip for most workloads.
 9. **Live-process debugging**: 3.14 lets you attach a debugger to a *running* Python process — including, carefully, in production.
 10. Both releases **removed long-deprecated modules** — the "dead batteries" cleanup — so legacy code needs a checkup before upgrading.
@@ -78,13 +79,13 @@ This is the foundation for injection-safe HTML templating and SQL building in li
 ### Debugging, memory, and compression
 
 - **Attach to a live process** (PEP 768): a zero-overhead-when-idle interface lets debuggers safely attach to a running Python program — `pdb` can now connect to a live PID. For diagnosing a wedged production process, this is gold.
-- **Incremental garbage collection**: 3.14.0 introduced an incremental collector for shorter GC pauses and smoother latency on large heaps. **Update:** this was **reverted in 3.14.5 (June 2026)** — memory-pressure regressions led the core team to restore the 3.13-style generational collector, with the incremental approach possibly returning in a future release. This post was accurate when published in January 2026; on current 3.14 (3.14.5+) you're back on the generational GC. See the [discussion on reverting the incremental GC](https://discuss.python.org/t/reverting-the-incremental-gc-in-python-3-14-and-3-15/107014).
+- **Incremental garbage collection**: 3.14.0 introduced an incremental collector for shorter GC pauses and smoother latency on large heaps. **Update:** this was **reverted in 3.14.5 (May 2026)** — memory-pressure regressions led the core team to restore the 3.13-style generational collector, with the incremental approach possibly returning in a future release. This post was accurate when published in January 2026; on current 3.14 (3.14.5+) and on 3.15 you're back on the generational GC. See the [discussion on reverting the incremental GC](https://discuss.python.org/t/reverting-the-incremental-gc-in-python-3-14-and-3-15/107014).
 - **`compression.zstd`** (PEP 784): Zstandard in the stdlib — dramatically faster than gzip at comparable or better ratios, with `tarfile`/`zipfile`/`shutil` integration.
 - **The REPL got syntax highlighting**, and error messages got another round of polish.
 
 ## How I'd adopt this
 
-1. **Upgrade path**: if you're on 3.11/3.12, target 3.13 or 3.14 directly — the upgrade friction is mostly deprecated-module removals. Run your test suite with `-W error::DeprecationWarning` first.
+1. **Upgrade path**: if you're on 3.11/3.12, target 3.14 or 3.15 directly (3.15 came out in October 2026, and 3.13 now gets security fixes only) — the upgrade friction is mostly deprecated-module removals. Run your test suite with `-W error::DeprecationWarning` first.
 2. **Try the new REPL and error messages** — no action needed, they're the default.
 3. **Deferred annotations**: on 3.14, delete `from __future__ import annotations` and un-quote forward references as you touch files.
 4. **Free-threading**: evaluate the 3.14 free-threaded build on a CPU-bound workload in a branch. Check your C-extension dependencies for compatibility first.

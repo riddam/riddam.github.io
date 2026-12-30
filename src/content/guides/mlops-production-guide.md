@@ -2,7 +2,7 @@
 title: "MLOps & AI Production Operations: The 2026 Guide"
 description: "An end-to-end guide to CI/CD and production operations for AI systems, covering the MLOps pipeline, tooling, cloud infrastructure, deployment and release patterns, monitoring, drift, LLMOps, cost optimization, and governance."
 pubDate: 2026-06-04
-updatedDate: 2026-09-27
+updatedDate: 2026-12-30
 tags: ["mlops", "ci-cd", "llmops", "cloud-infrastructure"]
 cover: cycle
 ---
@@ -126,7 +126,7 @@ Organized by function. Pick one tool per row — don't try to use all of them.
 |---|---|---|
 | Cloud managed (SageMaker AI/Agent Platform/Azure ML) | Most teams — spin up training, tear down after | Roughly 15–40% premium over raw VMs (AWS list prices) but zero cluster management |
 | Raw GPU VMs + custom stack | Teams with MLOps expertise, steady high utilization | Cheapest per hour but you manage scaling, fault tolerance, storage |
-| TPU pods (GCP only) | Large-scale training (>10B params), research | Best $/FLOP for large models; JAX is the native path, PyTorch runs via PyTorch/XLA (native TorchTPU backend in preview) |
+| TPU pods (GCP only) | Large-scale training (>10B params), research | Best $/FLOP for large models; JAX is the native path, PyTorch runs through TorchTPU, which replaced the now-deprecated PyTorch/XLA |
 | Spot/preemptible instances | Fault-tolerant training (checkpoint frequently) | Up to ~90% cheaper but can be interrupted; use with checkpointing |
 
 ### Inference infrastructure
